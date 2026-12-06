@@ -1,0 +1,3 @@
+# Dependencies of scripts/validate_skills.py.
+# skills-ref: reference validator of the Agent Skills specification (Apache-2.0).
+skills-ref==0.1.1

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Optimize an Existing Website or App Interface"
+  short_description: "Improve an interface while preserving its concept."
+  default_prompt: "Use $optimize-existing-ui-ux to review and improve this interface while preserving its design concept."

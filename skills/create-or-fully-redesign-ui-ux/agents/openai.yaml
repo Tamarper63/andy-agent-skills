@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create or Fully Redesign a Website or App Interface"
+  short_description: "Create or fully redesign a product interface."
+  default_prompt: "Use $create-or-fully-redesign-ui-ux to create or fully redesign this interface and implement the approved result."

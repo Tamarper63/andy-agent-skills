@@ -1,0 +1,37 @@
+name: Validate skills and plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the Agent Skills reference validator
+        run: pip install -r scripts/requirements.txt
+
+      - name: Validate every skill against the Agent Skills specification
+        run: python scripts/validate_skills.py
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # Pinned to the Claude Code version this repository's packaging was tested with.
+      - name: Validate the plugin and marketplace with Claude Code
+        run: npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate . --strict --json > "$RUNNER_TEMP/claude-validate.json"
+
+      - name: Check packaging, marketplaces, generated pages and the plugin's skill inventory
+        run: python scripts/check_distribution.py --claude-validate-json "$RUNNER_TEMP/claude-validate.json"

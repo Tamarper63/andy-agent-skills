@@ -1,0 +1,14 @@
+{
+  "name": "andy-agent-lab",
+  "owner": {
+    "name": "Andy Agent Lab"
+  },
+  "description": "Andy Agent Lab plugins.",
+  "plugins": [
+    {
+      "name": "andy-agent-skills",
+      "source": "./",
+      "description": "Andy Agent Lab skills for evidence-based code review, testing, UI/UX, SEO, writing and fact verification."
+    }
+  ]
+}

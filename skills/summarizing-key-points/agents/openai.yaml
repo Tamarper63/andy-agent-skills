@@ -1,0 +1,4 @@
+interface:
+  display_name: "Summarize Key Points"
+  short_description: "Summarize key points, preserve meaning, and cite sources"
+  default_prompt: "Use $summarizing-key-points to summarize this material, preserving key details and qualifications and citing the sources."

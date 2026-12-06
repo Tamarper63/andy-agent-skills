@@ -1,0 +1,4 @@
+interface:
+  display_name: Review Website SEO
+  short_description: Review website SEO and prioritize evidence-based fixes
+  default_prompt: Use $reviewing-website-seo to review this website, repository, or uploaded archive against official SEO guidance and recommend prioritized improvements.
