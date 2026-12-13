@@ -7,8 +7,8 @@ Classify supplied material into predefined labels without inventing new categori
 Use this prompt when the task is classification and the answer must stay inside the supplied material and explicit label set.
 
 - **Primary focus: Classify provided material into explicit labels.** Use this prompt to classify user-provided files, notes, logs, reports, screenshots, threads, or pasted excerpts.
-- **Boundary: Do not invent labels or categories.** The answer must use only the labels, categories, statuses, or rules supplied by the user. Add the Use provided material only (not included in this repository) component when this evidence boundary must be reused in a larger workflow.
-- **Use a different prompt when: The task needs summarization, public research, or rewriting.** Use [the Summarizing Key Points Skill](../skills/summarizing-key-points/SKILL.md) when the goal is explaining the material, [the Verifying Facts With Web Search Skill](../skills/verifying-facts-with-web-search/SKILL.md) when external sources are needed, or a writing prompt when the goal is rewriting.
+- **Boundary: Do not invent labels or categories.** The answer must use only the labels, categories, statuses, or rules supplied by the user. To apply the same evidence boundary across a larger workflow, install the [Facts-Only: Artifacts Only](../rules/facts-only-artifacts-only.md) rule.
+- **Use a different prompt when: The task needs summarization, public research, or rewriting.** Use [the Summarizing Key Points Skill](../skills/summarizing-key-points/SKILL.md) when the goal is explaining the material, [the Verifying Current Facts With Web Search Skill](../skills/verifying-facts-with-web-search/SKILL.md) when external sources are needed, or a writing prompt when the goal is rewriting.
 
 ## Inputs
 
@@ -26,7 +26,7 @@ The text inside the placeholder blocks is template text: replace it with your ow
 ## Related
 
 - [Facts-Only: Artifacts Only](../rules/facts-only-artifacts-only.md): Defines the rule that answers must stay inside supplied files, logs, screenshots, excerpts, or other provided artifacts.
-- [Terminology Consistency Control](../rules/terminology-consistency-control.md): Add this component when labels, categories, statuses, or severity levels must retain one supplied meaning throughout the classification.
+- [Controlling Terminology Consistency](../skills/controlling-terminology-consistency/SKILL.md): Use this skill first when the material names the same concept in different ways.
 
 ## Prompt
 

@@ -1,10 +1,9 @@
 ---
 name: reviewing-code-best-practices
-description: Reviews code quality against language and framework best practices - readability, naming, responsibilities, control flow, error handling, input validation, dependency use, configuration, testability, and maintainability - separating findings backed by official guidance from convention-based ones, and required fixes from optional improvements. Use when the main question is the implementation quality of specific code. Not for architecture boundary reviews, standards-compliance verification against official docs, security audits, or refactor planning.
-compatibility: Needs read access to the code under review (repository or pasted excerpts). Web access is optional and only used to consult official language or framework guidance. Read-only; does not modify files.
+description: Use when reviewing specific code's quality against language and framework best practices - readability, naming, error handling, testability, maintainability. Not for architecture or security reviews.
 metadata:
   author: Andy Agent Lab
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Review Code Against Language and Framework Best Practices
@@ -17,7 +16,7 @@ Review the requested code for code quality, readability, maintainability, naming
 
 ## REVIEW SCOPE
 
-Focus on implementation quality and maintainability.
+Focus on implementation quality and maintainability. Review only: do not modify files.
 
 ## CODE AND CONTEXT
 - Take the review goal from the request. Without a narrower goal, apply all REVIEW CHECKS.
@@ -25,7 +24,8 @@ Focus on implementation quality and maintainability.
 - Read the project's own conventions: linter and formatter configuration, style guides, and neighboring code. Project conventions take precedence over general conventions.
 - Use official guidance the user supplies. When web access is available, consult official language or framework documentation for findings that depend on it.
 - Use existing tests or examples from the user or the workspace as supporting evidence.
-- If no code to review can be located, ask for it and stop.
+- Review the code the user names, pastes, or points to. Without a named target, review the current uncommitted changes, or the most recent commit when there are none, and state the choice in B.
+- If no code can be located after searching, state what is missing and stop.
 
 ## EVIDENCE RULES
 

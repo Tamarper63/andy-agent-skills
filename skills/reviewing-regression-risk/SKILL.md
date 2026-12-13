@@ -1,10 +1,9 @@
 ---
 name: reviewing-regression-risk
-description: Identifies what a specific code, API, schema, configuration, dependency, integration, or runtime-behavior change could break - directly affected behavior, adjacent flows, interface and contract risks, shared state, backward compatibility, permissions, error handling, and data validation - and prioritizes where verification should focus. Use when assessing the regression risk of a diff, pull request, or described change. Does not review test coverage, write tests, create patches, or produce a change set.
-compatibility: Works from a specific change description, a diff, changed files, or an accessible pull request. Tracing callers or adjacent paths in code requires read access to the relevant code. Read-only.
+description: Use when assessing what an in-progress or described code, API, schema, configuration, or dependency change, diff, or pull request could break, and what to verify first. Not for test-coverage review.
 metadata:
   author: Andy Agent Lab
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Review Regression Risk After a Change
@@ -25,13 +24,13 @@ Do not perform a test coverage review.
 
 ## EVIDENCE RULES
 
-Start with the change the user describes or points to. When the request refers to a change in the workspace, locate the relevant diff, commit, or changed files. Inspect related code and documentation where needed to trace the impact of that change. If several changes fit the request, ask which one to review.
+Start with the change the user describes or points to. When the request refers to a change in the workspace, locate the relevant diff, commit, or changed files. Inspect related code and documentation where needed to trace the impact of that change. Without a named change, review the uncommitted changes, or the current branch's changes when there are none. If several changes still fit, choose the most recent one and state the choice in A.
 
 Base findings on the material inspected. Use it to write the change snapshot and distinguish observed changes from potential regressions. Do not invent architecture, dependencies, runtime behavior, logs, coverage, test results, defects, or pass/fail status.
 
 Complete the parts of the review supported by the available evidence. In `Missing evidence`, identify gaps that limit a specific conclusion or verification recommendation.
 
-If the change cannot be identified or the available information is too vague to assess any regression risk, report `INSUFFICIENT_EVIDENCE` and ask for the specific detail or artifact needed to proceed.
+If the change cannot be identified or the available information is too vague to assess any regression risk, report `INSUFFICIENT_EVIDENCE` and name the specific detail or artifact needed to proceed.
 
 ## RISK LENSES
 
@@ -62,3 +61,4 @@ If the change cannot be identified or the available information is too vague to 
 ## FORBIDDEN
 
 - Do not claim test coverage without inspected test evidence.
+- Do not modify files.

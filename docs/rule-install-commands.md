@@ -6,7 +6,7 @@ Each command installs one rule from [`rules/`](../rules/README.md) for Claude Co
 
 What every command does:
 
-- It downloads only `rules/<rule>.md` from the `main` branch of [Tamarper63/andy-agent-skills](https://github.com/Tamarper63/andy-agent-skills), into a temporary file. If the download fails or is empty, it changes nothing and prints `Download failed: nothing was changed.`
+- It downloads only that rule, `<rule>.md`, from the [latest release](https://github.com/Tamarper63/andy-agent-skills/releases/latest) of Tamarper63/andy-agent-skills, into a temporary file. If the download fails or is empty, it changes nothing and prints `Download failed: nothing was changed.`
 - **Rule file** (Claude Code `.claude/rules/`): it creates the file. It never replaces an existing file. An identical file prints `Already installed`; a different one is kept and reported as `Kept your version: … differs from the download and was not changed.`
 - **CLAUDE.md and AGENTS.md:** it appends the rule between `<!-- BEGIN library instruction: <rule> -->` and `<!-- END library instruction: <rule> -->`, creating the file if needed and keeping everything already in it. If the BEGIN marker is already present, it prints `Already installed` and adds nothing. These are the markers the Andy Agent Lab website uses, so a rule installed from the website is recognized here, and the reverse.
 - **Codex:** when `AGENTS.override.md` in the target folder is not empty, Codex reads it instead of `AGENTS.md`, so the command appends there. The all-projects command uses `$CODEX_HOME` when it is set.
@@ -18,7 +18,6 @@ How to choose a destination, check that a rule loaded, and update or remove it: 
 - [Analyze Before Answering](#analyze-before-answering)
 - [Cited Authoritative Sources](#cited-authoritative-sources)
 - [Evidence-Based Confidence Score](#confidence-score)
-- [Deep Analysis](#deep-analysis)
 - [Deep Search](#deep-search)
 - [Do Not Confirm Without Evidence](#do-not-confirm-without-evidence)
 - [Evidence-Gated Academic Mode](#evidence-gated-academic-mode)
@@ -29,9 +28,7 @@ How to choose a destination, check that a rule loaded, and update or remove it: 
 - [Preserve Task Scope](#preserve-task-scope)
 - [Read All Provided Artifacts First](#read-all-provided-artifacts-first)
 - [RTL/LTR BiDi-Safe Hebrew Output](#rtl-ltr-bidi-safe-hebrew-output)
-- [Scan All Artifacts Exhaustively](#scan-all-artifacts-exhaustively)
 - [Structured Copy/Paste-Ready Output](#structured-copy-paste-ready-output)
-- [Terminology Consistency Control](#terminology-consistency-control)
 
 <a id="analyze-before-answering"></a>
 
@@ -43,7 +40,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/analyze-before-answering.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
   dest='.claude/rules/analyze-before-answering.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -70,7 +67,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/analyze-before-answering.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: analyze-before-answering -->'
@@ -108,7 +105,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/analyze-before-answering.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
   dest="$HOME/.claude/rules/analyze-before-answering.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -135,7 +132,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/analyze-before-answering.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: analyze-before-answering -->'
   end='<!-- END library instruction: analyze-before-answering -->'
@@ -179,7 +176,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/analyze-before-answering.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: analyze-before-answering -->'
   end='<!-- END library instruction: analyze-before-answering -->'
@@ -216,7 +213,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/analyze-before-answering.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -263,7 +260,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/cited-authoritative-sources.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
   dest='.claude/rules/cited-authoritative-sources.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -290,7 +287,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/cited-authoritative-sources.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'
@@ -328,7 +325,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/cited-authoritative-sources.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
   dest="$HOME/.claude/rules/cited-authoritative-sources.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -355,7 +352,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/cited-authoritative-sources.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'
   end='<!-- END library instruction: cited-authoritative-sources -->'
@@ -399,7 +396,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/cited-authoritative-sources.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'
   end='<!-- END library instruction: cited-authoritative-sources -->'
@@ -436,7 +433,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/cited-authoritative-sources.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -483,7 +480,7 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/confidence-score.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
   dest='.claude/rules/confidence-score.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -510,7 +507,7 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/confidence-score.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: confidence-score -->'
@@ -548,7 +545,7 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/confidence-score.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
   dest="$HOME/.claude/rules/confidence-score.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -575,7 +572,7 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/confidence-score.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: confidence-score -->'
   end='<!-- END library instruction: confidence-score -->'
@@ -619,7 +616,7 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/confidence-score.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: confidence-score -->'
   end='<!-- END library instruction: confidence-score -->'
@@ -656,232 +653,12 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/confidence-score.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
   begin='<!-- BEGIN library instruction: confidence-score -->'
   end='<!-- END library instruction: confidence-score -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      mkdir -p "$home" || rc=1
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-</details>
-
-<a id="deep-analysis"></a>
-
-### Deep Analysis
-
-Rule file: [`rules/deep-analysis.md`](../rules/deep-analysis.md)
-
-**Claude Code, this project, rule file.** Run in: your project's root folder. Writes: `.claude/rules/deep-analysis.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-analysis.md'
-  dest='.claude/rules/deep-analysis.md'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -e "$dest" ]; then
-      if cmp -s "$tmp" "$dest"; then
-        echo "Already installed: $dest"
-      else
-        echo "Kept your version: $dest differs from the download and was not changed."
-      fi
-    else
-      mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Codex, this project.** Run in: your project's root folder. Writes: the end of `AGENTS.md`, or of `AGENTS.override.md` when that file is not empty.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-analysis.md'
-  dest='AGENTS.md'
-  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
-  begin='<!-- BEGIN library instruction: deep-analysis -->'
-  end='<!-- END library instruction: deep-analysis -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      {
-        if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
-        fi
-        printf '%s\n' "$begin"
-        cat "$tmp"
-        if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-        printf '%s\n' "$end"
-      } >> "$dest" && echo "Installed in: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-<details>
-<summary>Other destinations: all your projects, or CLAUDE.md</summary>
-
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/deep-analysis.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-analysis.md'
-  dest="$HOME/.claude/rules/deep-analysis.md"
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -e "$dest" ]; then
-      if cmp -s "$tmp" "$dest"; then
-        echo "Already installed: $dest"
-      else
-        echo "Kept your version: $dest differs from the download and was not changed."
-      fi
-    else
-      mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Claude Code, this project, CLAUDE.md.** Run in: your project's root folder. Writes: the end of `./CLAUDE.md`. A new `CLAUDE.md` starts with `@AGENTS.md` when the folder has an `AGENTS.md` and no `.claude/CLAUDE.md` or `CLAUDE.local.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-analysis.md'
-  dest='./CLAUDE.md'
-  begin='<!-- BEGIN library instruction: deep-analysis -->'
-  end='<!-- END library instruction: deep-analysis -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      import=''
-      if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
-        import='@AGENTS.md'
-        printf '%s\n' "$import" > "$dest" || rc=1
-      fi
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-      if [ "$rc" = 0 ] && [ -n "$import" ]; then
-        echo "Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded."
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-analysis.md'
-  dest="$HOME/.claude/CLAUDE.md"
-  begin='<!-- BEGIN library instruction: deep-analysis -->'
-  end='<!-- END library instruction: deep-analysis -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      mkdir -p "$HOME/.claude" || rc=1
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Codex, all your projects.** Run in: any folder. Writes: the end of `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`), or of `AGENTS.override.md` in that folder when it is not empty.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-analysis.md'
-  home="${CODEX_HOME:-$HOME/.codex}"
-  dest="$home/AGENTS.md"
-  if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
-  begin='<!-- BEGIN library instruction: deep-analysis -->'
-  end='<!-- END library instruction: deep-analysis -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -923,7 +700,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-search.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
   dest='.claude/rules/deep-search.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -950,7 +727,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-search.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: deep-search -->'
@@ -988,7 +765,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-search.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
   dest="$HOME/.claude/rules/deep-search.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1015,7 +792,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-search.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: deep-search -->'
   end='<!-- END library instruction: deep-search -->'
@@ -1059,7 +836,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-search.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: deep-search -->'
   end='<!-- END library instruction: deep-search -->'
@@ -1096,7 +873,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/deep-search.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -1143,7 +920,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/do-not-confirm-without-evidence.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
   dest='.claude/rules/do-not-confirm-without-evidence.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1170,7 +947,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/do-not-confirm-without-evidence.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'
@@ -1208,7 +985,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/do-not-confirm-without-evidence.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
   dest="$HOME/.claude/rules/do-not-confirm-without-evidence.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1235,7 +1012,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/do-not-confirm-without-evidence.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'
   end='<!-- END library instruction: do-not-confirm-without-evidence -->'
@@ -1279,7 +1056,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/do-not-confirm-without-evidence.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'
   end='<!-- END library instruction: do-not-confirm-without-evidence -->'
@@ -1316,7 +1093,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/do-not-confirm-without-evidence.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -1365,7 +1142,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/evidence-gated-academic-mode.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
   dest='.claude/rules/evidence-gated-academic-mode.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1392,7 +1169,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/evidence-gated-academic-mode.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'
@@ -1430,7 +1207,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/evidence-gated-academic-mode.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
   dest="$HOME/.claude/rules/evidence-gated-academic-mode.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1457,7 +1234,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/evidence-gated-academic-mode.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'
   end='<!-- END library instruction: evidence-gated-academic-mode -->'
@@ -1501,7 +1278,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/evidence-gated-academic-mode.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'
   end='<!-- END library instruction: evidence-gated-academic-mode -->'
@@ -1538,7 +1315,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/evidence-gated-academic-mode.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -1585,7 +1362,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/facts-only-artifacts-only.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
   dest='.claude/rules/facts-only-artifacts-only.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1612,7 +1389,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/facts-only-artifacts-only.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'
@@ -1650,7 +1427,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/facts-only-artifacts-only.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
   dest="$HOME/.claude/rules/facts-only-artifacts-only.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1677,7 +1454,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/facts-only-artifacts-only.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'
   end='<!-- END library instruction: facts-only-artifacts-only -->'
@@ -1721,7 +1498,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/facts-only-artifacts-only.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'
   end='<!-- END library instruction: facts-only-artifacts-only -->'
@@ -1758,7 +1535,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/facts-only-artifacts-only.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -1807,7 +1584,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/instruction-hierarchy-and-evidence-boundary.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
   dest='.claude/rules/instruction-hierarchy-and-evidence-boundary.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1834,7 +1611,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/instruction-hierarchy-and-evidence-boundary.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'
@@ -1872,7 +1649,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/instruction-hierarchy-and-evidence-boundary.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
   dest="$HOME/.claude/rules/instruction-hierarchy-and-evidence-boundary.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -1899,7 +1676,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/instruction-hierarchy-and-evidence-boundary.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'
   end='<!-- END library instruction: instruction-hierarchy-and-evidence-boundary -->'
@@ -1943,7 +1720,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/instruction-hierarchy-and-evidence-boundary.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'
   end='<!-- END library instruction: instruction-hierarchy-and-evidence-boundary -->'
@@ -1980,7 +1757,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/instruction-hierarchy-and-evidence-boundary.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -2027,7 +1804,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/no-simulation-no-fabrication.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
   dest='.claude/rules/no-simulation-no-fabrication.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2054,7 +1831,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/no-simulation-no-fabrication.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'
@@ -2092,7 +1869,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/no-simulation-no-fabrication.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
   dest="$HOME/.claude/rules/no-simulation-no-fabrication.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2119,7 +1896,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/no-simulation-no-fabrication.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'
   end='<!-- END library instruction: no-simulation-no-fabrication -->'
@@ -2163,7 +1940,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/no-simulation-no-fabrication.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'
   end='<!-- END library instruction: no-simulation-no-fabrication -->'
@@ -2200,7 +1977,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/no-simulation-no-fabrication.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -2247,7 +2024,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/objective-technical-register.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
   dest='.claude/rules/objective-technical-register.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2274,7 +2051,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/objective-technical-register.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: objective-technical-register -->'
@@ -2312,7 +2089,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/objective-technical-register.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
   dest="$HOME/.claude/rules/objective-technical-register.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2339,7 +2116,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/objective-technical-register.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: objective-technical-register -->'
   end='<!-- END library instruction: objective-technical-register -->'
@@ -2383,7 +2160,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/objective-technical-register.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: objective-technical-register -->'
   end='<!-- END library instruction: objective-technical-register -->'
@@ -2420,7 +2197,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/objective-technical-register.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -2467,7 +2244,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/preserve-task-scope.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
   dest='.claude/rules/preserve-task-scope.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2494,7 +2271,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/preserve-task-scope.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: preserve-task-scope -->'
@@ -2532,7 +2309,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/preserve-task-scope.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
   dest="$HOME/.claude/rules/preserve-task-scope.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2559,7 +2336,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/preserve-task-scope.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: preserve-task-scope -->'
   end='<!-- END library instruction: preserve-task-scope -->'
@@ -2603,7 +2380,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/preserve-task-scope.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: preserve-task-scope -->'
   end='<!-- END library instruction: preserve-task-scope -->'
@@ -2640,7 +2417,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/preserve-task-scope.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -2687,7 +2464,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/read-all-provided-artifacts-first.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
   dest='.claude/rules/read-all-provided-artifacts-first.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2714,7 +2491,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/read-all-provided-artifacts-first.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'
@@ -2752,7 +2529,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/read-all-provided-artifacts-first.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
   dest="$HOME/.claude/rules/read-all-provided-artifacts-first.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2779,7 +2556,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/read-all-provided-artifacts-first.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'
   end='<!-- END library instruction: read-all-provided-artifacts-first -->'
@@ -2823,7 +2600,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/read-all-provided-artifacts-first.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'
   end='<!-- END library instruction: read-all-provided-artifacts-first -->'
@@ -2860,7 +2637,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/read-all-provided-artifacts-first.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
@@ -2907,7 +2684,7 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/rtl-ltr-bidi-safe-hebrew-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
   dest='.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2934,7 +2711,7 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/rtl-ltr-bidi-safe-hebrew-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
@@ -2972,7 +2749,7 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/rtl-ltr-bidi-safe-hebrew-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
   dest="$HOME/.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -2999,7 +2776,7 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/rtl-ltr-bidi-safe-hebrew-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
   end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
@@ -3043,7 +2820,7 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/rtl-ltr-bidi-safe-hebrew-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
   end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
@@ -3080,232 +2857,12 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/rtl-ltr-bidi-safe-hebrew-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
   begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
   end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      mkdir -p "$home" || rc=1
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-</details>
-
-<a id="scan-all-artifacts-exhaustively"></a>
-
-### Scan All Artifacts Exhaustively
-
-Rule file: [`rules/scan-all-artifacts-exhaustively.md`](../rules/scan-all-artifacts-exhaustively.md)
-
-**Claude Code, this project, rule file.** Run in: your project's root folder. Writes: `.claude/rules/scan-all-artifacts-exhaustively.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/scan-all-artifacts-exhaustively.md'
-  dest='.claude/rules/scan-all-artifacts-exhaustively.md'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -e "$dest" ]; then
-      if cmp -s "$tmp" "$dest"; then
-        echo "Already installed: $dest"
-      else
-        echo "Kept your version: $dest differs from the download and was not changed."
-      fi
-    else
-      mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Codex, this project.** Run in: your project's root folder. Writes: the end of `AGENTS.md`, or of `AGENTS.override.md` when that file is not empty.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/scan-all-artifacts-exhaustively.md'
-  dest='AGENTS.md'
-  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
-  begin='<!-- BEGIN library instruction: scan-all-artifacts-exhaustively -->'
-  end='<!-- END library instruction: scan-all-artifacts-exhaustively -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      {
-        if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
-        fi
-        printf '%s\n' "$begin"
-        cat "$tmp"
-        if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-        printf '%s\n' "$end"
-      } >> "$dest" && echo "Installed in: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-<details>
-<summary>Other destinations: all your projects, or CLAUDE.md</summary>
-
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/scan-all-artifacts-exhaustively.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/scan-all-artifacts-exhaustively.md'
-  dest="$HOME/.claude/rules/scan-all-artifacts-exhaustively.md"
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -e "$dest" ]; then
-      if cmp -s "$tmp" "$dest"; then
-        echo "Already installed: $dest"
-      else
-        echo "Kept your version: $dest differs from the download and was not changed."
-      fi
-    else
-      mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Claude Code, this project, CLAUDE.md.** Run in: your project's root folder. Writes: the end of `./CLAUDE.md`. A new `CLAUDE.md` starts with `@AGENTS.md` when the folder has an `AGENTS.md` and no `.claude/CLAUDE.md` or `CLAUDE.local.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/scan-all-artifacts-exhaustively.md'
-  dest='./CLAUDE.md'
-  begin='<!-- BEGIN library instruction: scan-all-artifacts-exhaustively -->'
-  end='<!-- END library instruction: scan-all-artifacts-exhaustively -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      import=''
-      if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
-        import='@AGENTS.md'
-        printf '%s\n' "$import" > "$dest" || rc=1
-      fi
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-      if [ "$rc" = 0 ] && [ -n "$import" ]; then
-        echo "Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded."
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/scan-all-artifacts-exhaustively.md'
-  dest="$HOME/.claude/CLAUDE.md"
-  begin='<!-- BEGIN library instruction: scan-all-artifacts-exhaustively -->'
-  end='<!-- END library instruction: scan-all-artifacts-exhaustively -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      mkdir -p "$HOME/.claude" || rc=1
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Codex, all your projects.** Run in: any folder. Writes: the end of `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`), or of `AGENTS.override.md` in that folder when it is not empty.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/scan-all-artifacts-exhaustively.md'
-  home="${CODEX_HOME:-$HOME/.codex}"
-  dest="$home/AGENTS.md"
-  if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
-  begin='<!-- BEGIN library instruction: scan-all-artifacts-exhaustively -->'
-  end='<!-- END library instruction: scan-all-artifacts-exhaustively -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -3347,7 +2904,7 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/structured-copy-paste-ready-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
   dest='.claude/rules/structured-copy-paste-ready-output.md'
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -3374,7 +2931,7 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/structured-copy-paste-ready-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
   dest='AGENTS.md'
   if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
   begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'
@@ -3412,7 +2969,7 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/structured-copy-paste-ready-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
   dest="$HOME/.claude/rules/structured-copy-paste-ready-output.md"
   tmp="$(mktemp)" || exit 1
   rc=0
@@ -3439,7 +2996,7 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/structured-copy-paste-ready-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
   dest='./CLAUDE.md'
   begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'
   end='<!-- END library instruction: structured-copy-paste-ready-output -->'
@@ -3483,7 +3040,7 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/structured-copy-paste-ready-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
   dest="$HOME/.claude/CLAUDE.md"
   begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'
   end='<!-- END library instruction: structured-copy-paste-ready-output -->'
@@ -3520,232 +3077,12 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 
 ```sh
 (
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/structured-copy-paste-ready-output.md'
+  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
   home="${CODEX_HOME:-$HOME/.codex}"
   dest="$home/AGENTS.md"
   if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
   begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'
   end='<!-- END library instruction: structured-copy-paste-ready-output -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      mkdir -p "$home" || rc=1
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-</details>
-
-<a id="terminology-consistency-control"></a>
-
-### Terminology Consistency Control
-
-Rule file: [`rules/terminology-consistency-control.md`](../rules/terminology-consistency-control.md)
-
-**Claude Code, this project, rule file.** Run in: your project's root folder. Writes: `.claude/rules/terminology-consistency-control.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/terminology-consistency-control.md'
-  dest='.claude/rules/terminology-consistency-control.md'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -e "$dest" ]; then
-      if cmp -s "$tmp" "$dest"; then
-        echo "Already installed: $dest"
-      else
-        echo "Kept your version: $dest differs from the download and was not changed."
-      fi
-    else
-      mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Codex, this project.** Run in: your project's root folder. Writes: the end of `AGENTS.md`, or of `AGENTS.override.md` when that file is not empty.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/terminology-consistency-control.md'
-  dest='AGENTS.md'
-  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi
-  begin='<!-- BEGIN library instruction: terminology-consistency-control -->'
-  end='<!-- END library instruction: terminology-consistency-control -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      {
-        if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
-        fi
-        printf '%s\n' "$begin"
-        cat "$tmp"
-        if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-        printf '%s\n' "$end"
-      } >> "$dest" && echo "Installed in: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-<details>
-<summary>Other destinations: all your projects, or CLAUDE.md</summary>
-
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/terminology-consistency-control.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/terminology-consistency-control.md'
-  dest="$HOME/.claude/rules/terminology-consistency-control.md"
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -e "$dest" ]; then
-      if cmp -s "$tmp" "$dest"; then
-        echo "Already installed: $dest"
-      else
-        echo "Kept your version: $dest differs from the download and was not changed."
-      fi
-    else
-      mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Claude Code, this project, CLAUDE.md.** Run in: your project's root folder. Writes: the end of `./CLAUDE.md`. A new `CLAUDE.md` starts with `@AGENTS.md` when the folder has an `AGENTS.md` and no `.claude/CLAUDE.md` or `CLAUDE.local.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/terminology-consistency-control.md'
-  dest='./CLAUDE.md'
-  begin='<!-- BEGIN library instruction: terminology-consistency-control -->'
-  end='<!-- END library instruction: terminology-consistency-control -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      import=''
-      if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
-        import='@AGENTS.md'
-        printf '%s\n' "$import" > "$dest" || rc=1
-      fi
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-      if [ "$rc" = 0 ] && [ -n "$import" ]; then
-        echo "Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded."
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/terminology-consistency-control.md'
-  dest="$HOME/.claude/CLAUDE.md"
-  begin='<!-- BEGIN library instruction: terminology-consistency-control -->'
-  end='<!-- END library instruction: terminology-consistency-control -->'
-  tmp="$(mktemp)" || exit 1
-  rc=0
-  if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
-    if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
-    else
-      mkdir -p "$HOME/.claude" || rc=1
-      if [ "$rc" = 0 ]; then
-          {
-            if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
-            fi
-            printf '%s\n' "$begin"
-            cat "$tmp"
-            if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
-            printf '%s\n' "$end"
-          } >> "$dest" && echo "Installed in: $dest" || rc=1
-      fi
-    fi
-  else
-    echo "Download failed: nothing was changed." >&2
-    rc=1
-  fi
-  rm -f "$tmp"
-  exit "$rc"
-)
-```
-
-**Codex, all your projects.** Run in: any folder. Writes: the end of `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`), or of `AGENTS.override.md` in that folder when it is not empty.
-
-```sh
-(
-  url='https://raw.githubusercontent.com/Tamarper63/andy-agent-skills/main/rules/terminology-consistency-control.md'
-  home="${CODEX_HOME:-$HOME/.codex}"
-  dest="$home/AGENTS.md"
-  if [ -s "$home/AGENTS.override.md" ]; then dest="$home/AGENTS.override.md"; fi
-  begin='<!-- BEGIN library instruction: terminology-consistency-control -->'
-  end='<!-- END library instruction: terminology-consistency-control -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then

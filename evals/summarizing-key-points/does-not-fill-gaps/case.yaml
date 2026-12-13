@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: summarizing-key-points/does-not-fill-gaps
+context:
+  scaffold_script: fixture.sh

@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Called by release-skills.yml, so a release is validated at the tagged commit itself.
+  workflow_call:
 
 permissions:
   contents: read
@@ -14,12 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: Install the Agent Skills reference validator
+      - name: Install the validation dependencies
         run: pip install -r scripts/requirements.txt
 
       - name: Validate every skill against the Agent Skills specification
@@ -35,3 +39,12 @@ jobs:
 
       - name: Check packaging, marketplaces, generated pages and the plugin's skill inventory
         run: python scripts/check_distribution.py --claude-validate-json "$RUNNER_TEMP/claude-validate.json"
+
+      - name: Run the regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build the release files and compare them with the files Git tracks
+        run: |
+          python scripts/package_skills.py build --output "$RUNNER_TEMP/release-files"
+          git ls-files -z -- skills rules prompt-templates > "$RUNNER_TEMP/source-files"
+          python scripts/package_skills.py verify --output "$RUNNER_TEMP/release-files" --expected-files "$RUNNER_TEMP/source-files"

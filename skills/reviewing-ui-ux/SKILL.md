@@ -1,10 +1,9 @@
 ---
 name: reviewing-ui-ux
-description: Reviews an existing website or app interface against relevant UI/UX best practices, platform guidance, and accessibility standards, and returns prioritized, concrete design recommendations - covering visual hierarchy, layout, typography, spacing, color, consistency, navigation, interaction feedback, accessibility, and responsive behavior - each linked to its supporting source. Use when someone wants to improve the visual quality, consistency, or usability of an existing interface. Recommendations only; does not implement changes or produce a full design specification.
-compatibility: Needs access to the interface (URL with a browser or fetch tool, screenshots, or design files) and web search for current best-practice sources. Without web search, recommendations are limited to observed issues and marked unsourced. Does not modify files.
+description: Use when an existing website or app needs a UI/UX review or advice on improving its visual quality, consistency, usability, or accessibility, with prioritized, sourced recommendations. Advice only.
 metadata:
   author: Andy Agent Lab
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Get UI/UX Recommendations Based on Best Practices
@@ -15,10 +14,10 @@ Evaluate the requested website or app against relevant UI/UX best practices. Hel
 
 ## Context
 
-1. Review the interface the user names or points to: a URL, screenshots, design files, or an app in the workspace. Inspect it directly and record which screens, states, and viewport sizes you saw. If several products or screens fit the request and the scope is unclear, ask which ones to review.
-2. Establish the product, its intended users, and the main user task from the request, then from the interface content and any product documentation. If the main task cannot be determined and it would change the priorities, ask one focused question; otherwise state the task you used.
+1. Review the interface the user names or points to: a URL, screenshots, design files, or an app in the workspace. Inspect it directly and record which screens, states, and viewport sizes you saw. If the scope is unclear, review the screens that serve the main user task first, and state which ones you reviewed.
+2. Establish the product, its intended users, and the main user task from the request, then from the interface content and any product documentation. State the task you used. If the evidence supports several, choose the most prominent one in the interface and say how another choice would change the priorities.
 3. Apply the screens, platform, brand, or design-system constraints that the user gives or the materials document.
-4. If you cannot access the interface, say so and ask for screenshots or design files. Do not review an interface you have not seen.
+4. If you cannot access the interface, try the other available routes, such as the source code or a local build. If none works, say so and name the screenshots or design files you need. Do not review an interface you have not seen.
 
 ## Instructions
 

@@ -1,10 +1,9 @@
 ---
 name: optimize-existing-ui-ux
-description: Review, improve, and implement changes to an existing website or application interface while preserving its core design concept and brand intent. Use when an agent must evaluate the complete UI/UX against verified product goals, user tasks, applicable formal guidance, platform conventions, accessibility, responsive behavior, and professional practice; implement supported improvements in the available design or source files; and verify the result without replacing the established design direction. Do not use for a new interface or a full redesign that should replace the current concept.
-compatibility: Needs a way to view the current interface, read and write access to the project or design files, and permission to run the project's build and tests. Web access to official platform and accessibility guidance strengthens the evaluation. Without write access, the improvements are specified but not implemented.
+description: Use when an existing website or app UI/UX should be reviewed and improved, with changes implemented and verified, while keeping its design concept and brand. Not for new interfaces or full redesigns.
 metadata:
   author: "Andy Agent Lab"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Optimize an Existing Website or App Interface
@@ -40,7 +39,7 @@ Keep all work within the authorized product and implementation scope. Do not add
 
 1. Read all supplied requirements, research, content, brand material, interface material, design files, relevant source code, components, tokens, references, constraints, and prior decisions before evaluating or editing.
 2. Inspect the current interface through the available live URL, screenshots, recordings, design files, source code, or rendered build. State which states, breakpoints, flows, and artifacts were and were not inspected.
-3. Locate available material in the conversation, attachments, workspace, or authorized sources. Ask only for specific essential material that is missing or inaccessible.
+3. Locate available material in the conversation, attachments, workspace, or authorized sources. If essential material is still missing, name it and continue with the work that does not depend on it.
 4. Distinguish:
    - SUPPLIED_FACT: directly supported by supplied material
    - REQUIREMENT: an explicit objective, boundary, or constraint
@@ -117,7 +116,7 @@ Document:
 
 Consider composition, hierarchy, density, typography character, color logic, shapes, imagery, iconography, motion, interaction tone, and component language.
 
-If the core concept cannot be established from the available evidence, ask one focused question or return INSUFFICIENT_EVIDENCE for concept-preserving implementation.
+If the evidence for the core concept is incomplete, derive it from the patterns that repeat across the interface, label it ASSUMPTION, and implement the improvements that hold under any reasonable reading of it. Report the others as recommendations.
 
 ### 3. Evaluate the complete authorized interface
 
@@ -167,7 +166,7 @@ Convert supported findings into one coherent optimization plan.
 - avoid a new visual direction or generic AI-default styling
 - map every material change to a supported finding
 
-If an unresolved product choice would materially change the implementation, ask one focused question before editing the dependent area.
+If an unresolved product choice affects the implementation, keep the current product behavior, implement what does not depend on the choice, and report the options.
 
 ### 6. Plan the implementation
 

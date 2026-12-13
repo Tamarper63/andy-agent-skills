@@ -1,0 +1,778 @@
+{
+  "format": "andy-agent-skills/rule-install-commands",
+  "format_version": 1,
+  "generated_by": "scripts/build_rule_install_commands.py",
+  "repository": "Tamarper63/andy-agent-skills",
+  "rules": [
+    {
+      "id": "analyze-before-answering",
+      "source": "rules/analyze-before-answering.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/analyze-before-answering.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'\n  dest='.claude/rules/analyze-before-answering.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: analyze-before-answering -->'\n  end='<!-- END library instruction: analyze-before-answering -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/analyze-before-answering.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'\n  dest=\"$HOME/.claude/rules/analyze-before-answering.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: analyze-before-answering -->'\n  end='<!-- END library instruction: analyze-before-answering -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: analyze-before-answering -->'\n  end='<!-- END library instruction: analyze-before-answering -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: analyze-before-answering -->'\n  end='<!-- END library instruction: analyze-before-answering -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "cited-authoritative-sources",
+      "source": "rules/cited-authoritative-sources.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/cited-authoritative-sources.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'\n  dest='.claude/rules/cited-authoritative-sources.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'\n  end='<!-- END library instruction: cited-authoritative-sources -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/cited-authoritative-sources.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'\n  dest=\"$HOME/.claude/rules/cited-authoritative-sources.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'\n  end='<!-- END library instruction: cited-authoritative-sources -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'\n  end='<!-- END library instruction: cited-authoritative-sources -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'\n  end='<!-- END library instruction: cited-authoritative-sources -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "confidence-score",
+      "source": "rules/confidence-score.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/confidence-score.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'\n  dest='.claude/rules/confidence-score.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: confidence-score -->'\n  end='<!-- END library instruction: confidence-score -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/confidence-score.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'\n  dest=\"$HOME/.claude/rules/confidence-score.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: confidence-score -->'\n  end='<!-- END library instruction: confidence-score -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: confidence-score -->'\n  end='<!-- END library instruction: confidence-score -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: confidence-score -->'\n  end='<!-- END library instruction: confidence-score -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "deep-search",
+      "source": "rules/deep-search.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/deep-search.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'\n  dest='.claude/rules/deep-search.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: deep-search -->'\n  end='<!-- END library instruction: deep-search -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/deep-search.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'\n  dest=\"$HOME/.claude/rules/deep-search.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: deep-search -->'\n  end='<!-- END library instruction: deep-search -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: deep-search -->'\n  end='<!-- END library instruction: deep-search -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: deep-search -->'\n  end='<!-- END library instruction: deep-search -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "do-not-confirm-without-evidence",
+      "source": "rules/do-not-confirm-without-evidence.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/do-not-confirm-without-evidence.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'\n  dest='.claude/rules/do-not-confirm-without-evidence.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'\n  end='<!-- END library instruction: do-not-confirm-without-evidence -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/do-not-confirm-without-evidence.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'\n  dest=\"$HOME/.claude/rules/do-not-confirm-without-evidence.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'\n  end='<!-- END library instruction: do-not-confirm-without-evidence -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'\n  end='<!-- END library instruction: do-not-confirm-without-evidence -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'\n  end='<!-- END library instruction: do-not-confirm-without-evidence -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "evidence-gated-academic-mode",
+      "source": "rules/evidence-gated-academic-mode.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/evidence-gated-academic-mode.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'\n  dest='.claude/rules/evidence-gated-academic-mode.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'\n  end='<!-- END library instruction: evidence-gated-academic-mode -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/evidence-gated-academic-mode.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'\n  dest=\"$HOME/.claude/rules/evidence-gated-academic-mode.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'\n  end='<!-- END library instruction: evidence-gated-academic-mode -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'\n  end='<!-- END library instruction: evidence-gated-academic-mode -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'\n  end='<!-- END library instruction: evidence-gated-academic-mode -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "facts-only-artifacts-only",
+      "source": "rules/facts-only-artifacts-only.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/facts-only-artifacts-only.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'\n  dest='.claude/rules/facts-only-artifacts-only.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'\n  end='<!-- END library instruction: facts-only-artifacts-only -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/facts-only-artifacts-only.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'\n  dest=\"$HOME/.claude/rules/facts-only-artifacts-only.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'\n  end='<!-- END library instruction: facts-only-artifacts-only -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'\n  end='<!-- END library instruction: facts-only-artifacts-only -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'\n  end='<!-- END library instruction: facts-only-artifacts-only -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "instruction-hierarchy-and-evidence-boundary",
+      "source": "rules/instruction-hierarchy-and-evidence-boundary.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/instruction-hierarchy-and-evidence-boundary.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'\n  dest='.claude/rules/instruction-hierarchy-and-evidence-boundary.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  end='<!-- END library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/instruction-hierarchy-and-evidence-boundary.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'\n  dest=\"$HOME/.claude/rules/instruction-hierarchy-and-evidence-boundary.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  end='<!-- END library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  end='<!-- END library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  end='<!-- END library instruction: instruction-hierarchy-and-evidence-boundary -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "no-simulation-no-fabrication",
+      "source": "rules/no-simulation-no-fabrication.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/no-simulation-no-fabrication.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'\n  dest='.claude/rules/no-simulation-no-fabrication.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'\n  end='<!-- END library instruction: no-simulation-no-fabrication -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/no-simulation-no-fabrication.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'\n  dest=\"$HOME/.claude/rules/no-simulation-no-fabrication.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'\n  end='<!-- END library instruction: no-simulation-no-fabrication -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'\n  end='<!-- END library instruction: no-simulation-no-fabrication -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'\n  end='<!-- END library instruction: no-simulation-no-fabrication -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "objective-technical-register",
+      "source": "rules/objective-technical-register.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/objective-technical-register.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'\n  dest='.claude/rules/objective-technical-register.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: objective-technical-register -->'\n  end='<!-- END library instruction: objective-technical-register -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/objective-technical-register.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'\n  dest=\"$HOME/.claude/rules/objective-technical-register.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: objective-technical-register -->'\n  end='<!-- END library instruction: objective-technical-register -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: objective-technical-register -->'\n  end='<!-- END library instruction: objective-technical-register -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: objective-technical-register -->'\n  end='<!-- END library instruction: objective-technical-register -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "preserve-task-scope",
+      "source": "rules/preserve-task-scope.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/preserve-task-scope.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'\n  dest='.claude/rules/preserve-task-scope.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: preserve-task-scope -->'\n  end='<!-- END library instruction: preserve-task-scope -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/preserve-task-scope.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'\n  dest=\"$HOME/.claude/rules/preserve-task-scope.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: preserve-task-scope -->'\n  end='<!-- END library instruction: preserve-task-scope -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: preserve-task-scope -->'\n  end='<!-- END library instruction: preserve-task-scope -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: preserve-task-scope -->'\n  end='<!-- END library instruction: preserve-task-scope -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "read-all-provided-artifacts-first",
+      "source": "rules/read-all-provided-artifacts-first.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/read-all-provided-artifacts-first.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'\n  dest='.claude/rules/read-all-provided-artifacts-first.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'\n  end='<!-- END library instruction: read-all-provided-artifacts-first -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/read-all-provided-artifacts-first.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'\n  dest=\"$HOME/.claude/rules/read-all-provided-artifacts-first.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'\n  end='<!-- END library instruction: read-all-provided-artifacts-first -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'\n  end='<!-- END library instruction: read-all-provided-artifacts-first -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'\n  end='<!-- END library instruction: read-all-provided-artifacts-first -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "rtl-ltr-bidi-safe-hebrew-output",
+      "source": "rules/rtl-ltr-bidi-safe-hebrew-output.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/rtl-ltr-bidi-safe-hebrew-output.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'\n  dest='.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'\n  dest=\"$HOME/.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    },
+    {
+      "id": "structured-copy-paste-ready-output",
+      "source": "rules/structured-copy-paste-ready-output.md",
+      "url": "https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md",
+      "installs": [
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "rule-file",
+          "run_in": "project-root",
+          "destination": ".claude/rules/structured-copy-paste-ready-output.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'\n  dest='.claude/rules/structured-copy-paste-ready-output.md'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "project",
+          "target": "agents-md",
+          "run_in": "project-root",
+          "destination": "AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'\n  dest='AGENTS.md'\n  if [ -s AGENTS.override.md ]; then dest='AGENTS.override.md'; fi\n  begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'\n  end='<!-- END library instruction: structured-copy-paste-ready-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      {\n        if [ -s \"$dest\" ]; then\n          if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n          echo\n        fi\n        printf '%s\\n' \"$begin\"\n        cat \"$tmp\"\n        if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n        printf '%s\\n' \"$end\"\n      } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "rule-file",
+          "run_in": "any-folder",
+          "destination": "~/.claude/rules/structured-copy-paste-ready-output.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'\n  dest=\"$HOME/.claude/rules/structured-copy-paste-ready-output.md\"\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -e \"$dest\" ]; then\n      if cmp -s \"$tmp\" \"$dest\"; then\n        echo \"Already installed: $dest\"\n      else\n        echo \"Kept your version: $dest differs from the download and was not changed.\"\n      fi\n    else\n      mkdir -p \"$(dirname \"$dest\")\" && cat \"$tmp\" > \"$dest\" && echo \"Installed: $dest\" || rc=1\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "project",
+          "target": "claude-md",
+          "run_in": "project-root",
+          "destination": "./CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'\n  dest='./CLAUDE.md'\n  begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'\n  end='<!-- END library instruction: structured-copy-paste-ready-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      import=''\n      if [ ! -e \"$dest\" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then\n        import='@AGENTS.md'\n        printf '%s\\n' \"$import\" > \"$dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n      if [ \"$rc\" = 0 ] && [ -n \"$import\" ]; then\n        echo \"Started $dest with @AGENTS.md: Claude Code stops reading AGENTS.md once a CLAUDE.md exists, and the import keeps it loaded.\"\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "claude-code",
+          "scope": "user",
+          "target": "claude-md",
+          "run_in": "any-folder",
+          "destination": "~/.claude/CLAUDE.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'\n  dest=\"$HOME/.claude/CLAUDE.md\"\n  begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'\n  end='<!-- END library instruction: structured-copy-paste-ready-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$HOME/.claude\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        },
+        {
+          "host": "codex",
+          "scope": "user",
+          "target": "agents-md",
+          "run_in": "any-folder",
+          "destination": "~/.codex/AGENTS.md",
+          "command": "(\n  url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'\n  home=\"${CODEX_HOME:-$HOME/.codex}\"\n  dest=\"$home/AGENTS.md\"\n  if [ -s \"$home/AGENTS.override.md\" ]; then dest=\"$home/AGENTS.override.md\"; fi\n  begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'\n  end='<!-- END library instruction: structured-copy-paste-ready-output -->'\n  tmp=\"$(mktemp)\" || exit 1\n  rc=0\n  if curl -fsSL \"$url\" -o \"$tmp\" && [ -s \"$tmp\" ]; then\n    if [ -f \"$dest\" ] && grep -qF -- \"$begin\" \"$dest\"; then\n      echo \"Already installed: $dest\"\n    else\n      mkdir -p \"$home\" || rc=1\n      if [ \"$rc\" = 0 ]; then\n          {\n            if [ -s \"$dest\" ]; then\n              if [ -n \"$(tail -c 1 \"$dest\")\" ]; then echo; fi\n              echo\n            fi\n            printf '%s\\n' \"$begin\"\n            cat \"$tmp\"\n            if [ -n \"$(tail -c 1 \"$tmp\")\" ]; then echo; fi\n            printf '%s\\n' \"$end\"\n          } >> \"$dest\" && echo \"Installed in: $dest\" || rc=1\n      fi\n    fi\n  else\n    echo \"Download failed: nothing was changed.\" >&2\n    rc=1\n  fi\n  rm -f \"$tmp\"\n  exit \"$rc\"\n)"
+        }
+      ]
+    }
+  ]
+}

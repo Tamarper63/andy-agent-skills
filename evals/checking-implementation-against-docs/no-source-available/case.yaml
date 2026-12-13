@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: checking-implementation-against-docs/no-source-available
+context:
+  scaffold_script: fixture.sh

@@ -1,10 +1,9 @@
 ---
 name: designing-ui-ux-specs
-description: Produces a traceable UI/UX design specification for a new website or app interface, or for a redesign that implements approved review findings - information architecture, user flows, page and component specifications, interaction states, responsive behavior, accessibility requirements, and decision traceability for implementation handoff. Use when a design spec is needed and product goals and requirements, or approved review findings, are available. Does not review an existing interface, write code, or claim usability or accessibility conformance.
-compatibility: Works from supplied or accessible requirements, content, and interface material (files, screenshots, design files, or code with read access). No network access required. Does not modify code.
+description: Use when a UI/UX design spec is needed for implementation handoff, for a new interface or a redesign from approved review findings - information architecture, flows, screens, states. Writes no code.
 metadata:
   author: Andy Agent Lab
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Design or Redesign Website or App UI/UX
@@ -25,12 +24,15 @@ Create the UI/UX design specification defined in OUTPUT for the requested websit
 Before designing:
 
 1. Identify what must be designed or changed, and the design mode, from the request. Work on the product, interface, or project the user names or points to.
-2. Read what the user supplied. When the request refers to an existing product, repository, or design files in the workspace, inspect them directly: routes and pages, templates, components, design tokens and stylesheets, content, and configuration. Use them to establish the existing interface, the design system, the technical context, the language and text direction, and the supported devices. If several products, areas, or versions fit the request, ask which one.
+2. Read what the user supplied. When the request refers to an existing product, repository, or design files in the workspace, inspect them directly: routes and pages, templates, components, design tokens and stylesheets, content, and configuration. Use them to establish the existing interface, the design system, the technical context, the language and text direction, and the supported devices. If several products, areas, or versions fit the request, choose the one the request, the conversation, and the workspace best support, state the choice, and continue.
 3. Read all relevant requirements, approved findings, content, interface material, design files, code, components, tokens, references, and constraints, including legal, privacy, and project constraints. State which materials and interface states were available and which could not be inspected.
 4. Identify the product or page purpose, primary users, important tasks, scope, out-of-scope areas, required functionality, success criteria, and constraints from the material. Accept plain-language input. Do not require professional UI/UX terminology; translate the supplied information into professional design requirements.
 5. For REDESIGN, use only findings and change requirements that the user supplied or confirmed as approved. Review notes or issues found in the workspace are not approved findings until the user confirms them. Identify the approved finding or explicit change requirement that authorizes each material change. Do not convert a new observation into an approved finding.
-6. Ask only the questions required to continue, and stop, when the design goal or scope cannot be identified, when a REDESIGN has no approved findings or explicit change requirements, or when missing information or a conflict would change the overall information architecture, design direction, or required functionality.
-7. When a gap affects only some pages, screens, flows, or components, specify the parts the material supports. List each blocked part, with the question it needs answered, under critical gaps in A.
+6. Work autonomously and deliver a complete draft:
+   - When a REDESIGN has no approved findings or change requirements, inspect the interface, derive the changes from the request and the observed problems, and label each one PROPOSED_CHANGE. State in A that they need approval before implementation.
+   - When missing information or a conflict would change the information architecture, design direction, or required functionality, specify the option the evidence best supports, label it ASSUMPTION, and describe in A what would change under the alternative.
+   - Stop only when nothing establishes what must be designed. Name the missing information.
+7. When a gap affects only some pages, screens, flows, or components, specify the parts the material supports. List the open question for each remaining part under critical gaps in A.
 8. If only non-critical context is missing, proceed with the minimum necessary assumptions and label them ASSUMPTION. If primary users or tasks are unknown, label the users and tasks you design for as ASSUMPTION and the decisions that depend on them as VALIDATION_REQUIRED.
 
 ## EVIDENCE AND DECISION RULES
@@ -40,7 +42,8 @@ Use these labels for material inputs and decisions:
 - SUPPLIED_FACT: Information directly supported by the supplied or inspected material.
 - REQUIRED: An explicit requirement or constraint.
 - APPROVED_FINDING: A supplied and approved review finding that the redesign must address.
-- ASSUMPTION: A necessary but unsupported decision used because non-critical context is missing.
+- PROPOSED_CHANGE: A redesign change derived from inspection that the user has not approved yet.
+- ASSUMPTION: A necessary but unsupported decision used because context is missing.
 - DESIGN_DECISION: A proposed design choice derived from the supplied inputs.
 - VALIDATION_REQUIRED: A claim or behavior that requires additional evidence or testing.
 
@@ -62,7 +65,7 @@ Use these labels for material inputs and decisions:
 
 8. Use the stated or documented accessibility target. If there is none, use WCAG 2.2 Level AA as the design reference without claiming conformance. Specify relevant semantic structure, keyboard and focus behavior, accessible names, contrast requirements, forms and errors, status messages, target size, reflow, reduced motion, alternative text, language and direction, screen-reader announcements, and non-color indicators. Separate design requirements from testing required after implementation.
 
-9. In REDESIGN, map every material change to an APPROVED_FINDING or REQUIRED input. Preserve unaffected content, behavior, flows, routes, components, and visual-system rules. Do not broaden the approved scope. List approved findings that remain unresolved.
+9. In REDESIGN, map every material change to an APPROVED_FINDING, a REQUIRED input, or, when neither was supplied, a PROPOSED_CHANGE. Preserve unaffected content, behavior, flows, routes, components, and visual-system rules. Do not broaden the approved scope. List approved findings that remain unresolved.
 
 ## OUTPUT
 
@@ -133,7 +136,7 @@ For each material DESIGN_DECISION include:
 
 - decision ID and design area
 - decision
-- supporting SUPPLIED_FACT, REQUIRED input, or APPROVED_FINDING
+- supporting SUPPLIED_FACT, REQUIRED input, APPROVED_FINDING, or PROPOSED_CHANGE
 - affected user task
 - rationale
 - assumption or validation still required

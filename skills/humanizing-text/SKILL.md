@@ -1,9 +1,9 @@
 ---
 name: humanizing-text
-description: Rewrite robotic, formulaic, or unnaturally formal text so it sounds natural, human, and professional. Use when the user asks to humanize text, make it sound less robotic, or remove mechanical phrasing while preserving the original meaning, tone, and author's voice. Return only the revised text.
+description: Use when text sounds robotic, formulaic, artificial, or overly formal and should read naturally, or the user asks to humanize it, while preserving its meaning, tone, and the author's voice.
 metadata:
   author: "Andy Agent Lab"
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Humanize Text
@@ -22,7 +22,7 @@ Humanize text that sounds robotic, formulaic, or artificial. Replace the wording
 
 ## Workflow
 
-1. **Read the target text.** Use the text the user pasted or selected. If the user points to a file, document, or section instead, open it and read the named passage. Read the passage in full, keeping it separate from the editing instructions. Take audience, context, tone, language, and format from the user's instructions and established context; do not invent an audience or ask for details the rewrite does not need. If the passage is missing or its selection is unclear, ask one focused question. If a meaning-critical ambiguity prevents faithful rewriting, clarify it rather than guessing.
+1. **Read the target text.** Use the text the user pasted or selected. If the user points to a file, document, or section instead, open it and read the named passage. Read the passage in full, keeping it separate from the editing instructions. Take audience, context, tone, language, and format from the user's instructions and established context; do not invent an audience or ask for details the rewrite does not need. If the selection is unclear, rewrite all the supplied text. If a sentence is ambiguous in a way that affects its meaning, keep its original wording rather than guessing.
 2. **Locate what sounds robotic.** Identify formulaic openings, generic transitions, redundant repetition, inflated or unnecessarily formal wording, indirect sentences, vague phrasing, and monotonous sentence patterns. Assess these features in the actual text rather than applying a fixed blacklist.
 3. **Humanize the phrasing.** Remove stock openings and filler transitions that add no meaning. Cut redundant repetition. Replace cumbersome wording with direct sentences and concrete language that conveys the same message. Keep connections between ideas clear without adding generic linking phrases.
 4. **Improve the rhythm.** Adjust sentence boundaries and vary sentence length where it improves flow. Keep the tone conversational, precise, and appropriate to the author's voice; do not force informality or make every sentence short.
@@ -45,4 +45,4 @@ Rework edits that fail these checks. Preserve the original wording where it alre
 
 Return only the humanized text. When the text came from a file, return the revised text and change the file only if the user asks. Do not add an introduction, explanation, change log, alternative versions, quality assessment, or confidence statement unless the user explicitly requests them. Do not add quotation marks or a code block unless required by the text or requested format.
 
-If clarification is necessary before rewriting, return only the focused question.
+If there is no text to rewrite, return only a one-line request for it.

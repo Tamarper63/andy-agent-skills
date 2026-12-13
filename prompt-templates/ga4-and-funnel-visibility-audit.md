@@ -8,7 +8,7 @@ Use this prompt when the primary goal is analytics, event tracking, and conversi
 
 - **Primary focus: GA4 event and funnel visibility.** Review whether meaningful user actions and subscription or checkout steps are represented by GA4 events and useful event parameters.
 - **May also surface: Reporting and implementation gaps.** The review may flag missing event names, missing parameters, weak CTA coverage, unmeasured signup actions, subscription blind spots, and checkout-step gaps.
-- **Use a different workflow when: The main task is search visibility.** Use the SEO discoverability audit when the main goal is indexing, metadata, page hierarchy, sitemap coverage, or internal linking.
+- **Use a different workflow when: The main task is search visibility.** Use [the Reviewing Website SEO Skill](../skills/reviewing-website-seo/SKILL.md) when the main goal is indexing, metadata, page hierarchy, sitemap coverage, or internal linking.
 
 ## Inputs
 
@@ -26,7 +26,7 @@ The text inside the placeholder blocks is template text: replace it with your ow
 ## Related
 
 - [Reviewing Website SEO](../skills/reviewing-website-seo/SKILL.md): Use this Skill for a full website SEO review: indexing, metadata, internal linking, site structure, and rendering.
-- [Verifying Facts With Web Search](../skills/verifying-facts-with-web-search/SKILL.md): Use this Skill when analytics recommendations depend on current official GA4 documentation or other changing public sources.
+- [Verifying Current Facts With Web Search](../skills/verifying-facts-with-web-search/SKILL.md): Use this Skill when analytics recommendations depend on current official GA4 documentation or other changing public sources.
 
 ## Prompt
 

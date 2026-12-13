@@ -8,7 +8,7 @@ Use this prompt to research and synthesize a topic from public sources. Use anot
 
 - **Primary focus: Research a topic.** Use this prompt for a concise synthesis of a topic, not only for reports or documents.
 - **Evidence boundary: Support factual claims with sources.** Use relevant, authoritative sources, prefer primary sources when available, and cite the claims they support.
-- **Use a different prompt when: The task is files-only or claim verification.** Use [the Summarizing Key Points Skill](../skills/summarizing-key-points/SKILL.md) when the answer must stay inside supplied files, or [the Verifying Facts With Web Search Skill](../skills/verifying-facts-with-web-search/SKILL.md) when the task is to answer or verify a specific current question or claim.
+- **Use a different prompt when: The task is files-only or claim verification.** Use [the Summarizing Key Points Skill](../skills/summarizing-key-points/SKILL.md) when the answer must stay inside supplied files, or [the Verifying Current Facts With Web Search Skill](../skills/verifying-facts-with-web-search/SKILL.md) when the task is to answer or verify a specific current question or claim.
 
 ## Inputs
 
@@ -24,7 +24,7 @@ The text inside the placeholder blocks is template text: replace it with your ow
 
 ## Related
 
-- [Verifying Facts With Web Search](../skills/verifying-facts-with-web-search/SKILL.md): Use this Skill when the task is to answer or verify a specific current, changing, or hard-to-verify question or claim.
+- [Verifying Current Facts With Web Search](../skills/verifying-facts-with-web-search/SKILL.md): Use this Skill when the task is to answer or verify a specific current, changing, or hard-to-verify question or claim.
 - [Cited Authoritative Sources](../rules/cited-authoritative-sources.md): Add this component when public-world factual claims require authoritative support and stable source locators.
 - [Summarizing Key Points](../skills/summarizing-key-points/SKILL.md): Use this Skill when the answer must summarize only files, notes, logs, reports, threads, or excerpts supplied by the user.
 

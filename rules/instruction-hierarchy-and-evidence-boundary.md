@@ -21,7 +21,7 @@ Rules:
    - Apply exactly one active facts-only evidence policy present in the context:
      a. Artifacts-only: no external sources.
      b. Authoritative sources required: citations required.
-   - If required evidence is missing under the active policy, fail closed using that policy’s exact sentinel.
+   - If required evidence is missing, respond as the active policy defines: report the unproven claim and continue, or fail closed with that policy’s exact sentinel.
 
 4. Non-simulation
    - Do not invent facts, sources, logs, tool results, execution results, or system behavior.

@@ -12,11 +12,18 @@ Checks the files Git would publish (tracked, plus untracked files that are not i
 - No second distribution tree: nothing is published under library.old/, dist/, .claude/ or
   .codex-plugin/.
 - Manifests: plugin.json (Agent Plugins 1.0, read by Codex) and .claude-plugin/plugin.json (read by
-  Claude Code) parse, name the same plugin and carry the same version. Each host reads only its own
-  file, so a mismatch gives the two hosts different versions.
+  Claude Code) are strict JSON (scripts/strict_json.py), name the same plugin and carry the same version. Each host reads only its own
+  file, so a mismatch gives the two hosts different versions. plugin.json must also conform to the
+  official Agent Plugins 1.0.0 schema, kept unmodified in scripts/schemas/ (needs the pinned jsonschema
+  package from scripts/requirements.txt). .claude-plugin/plugin.json is validated by Claude Code's own
+  `claude plugin validate --strict`, which the validation workflow runs.
 - Marketplaces: .claude-plugin/marketplace.json and .agents/plugins/marketplace.json each list the
-  plugin exactly once, at the repository root ("./").
-- Generated pages: docs/rule-install-commands.md matches scripts/build_rule_install_commands.py.
+  plugin exactly once, from this repository at the tag v<version> of plugin.json. A host adds the
+  marketplace from the default branch; without the tag, it would install the plugin from there too,
+  with changes that are not released.
+- Generated files: docs/rule-install-commands.md and docs/rule-install-commands.json match
+  scripts/build_rule_install_commands.py, and catalog/skills.json is valid and the skill entries of
+  skills/README.md match it (scripts/build_skill_catalog.py).
 - Optional: with --claude-validate-json, the output of `claude plugin validate . --json` must report
   success and exactly one `<plugin>:<skill>` entry per skill in the inventory.
 
@@ -31,15 +38,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from strict_json import InvalidJSON, read_json  # noqa: E402  (same folder; not a package)
+
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_NAME = "andy-agent-skills"
 MARKETPLACE_NAME = "andy-agent-lab"
 AGENT_PLUGINS_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
-AGENT_PLUGINS_FIELDS = {"$schema", "name", "version", "description", "author", "homepage",
-                        "repository", "license", "keywords", "extensions"}
-AGENT_PLUGINS_NAME = re.compile(r"^(?!.*(--|\.\.))[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$")
+# The official schema identified by AGENT_PLUGINS_SCHEMA. It belongs to this tool, not to the checked tree,
+# so it is located next to the script rather than under ROOT. Provenance: scripts/schemas/agent-plugins/README.md.
+AGENT_PLUGINS_SCHEMA_FILE = Path(__file__).resolve().parent / "schemas" / "agent-plugins" / "1.0.0" / "plugin.schema.json"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 FORBIDDEN_PREFIXES = ("library.old/", "dist/", ".claude/", ".codex-plugin/")
+# Codex marketplace policy values. OpenAI's plugin build guide lists AVAILABLE, INSTALLED_BY_DEFAULT and
+# NOT_AVAILABLE for policy.installation, and says policy.authentication chooses "on install or first use";
+# Codex CLI 0.171.0 accepts exactly these values (ON_INSTALL, ON_USE). Category is a free-form string.
+CODEX_INSTALLATION_POLICIES = ("AVAILABLE", "INSTALLED_BY_DEFAULT", "NOT_AVAILABLE")
+CODEX_AUTHENTICATION_POLICIES = ("ON_INSTALL", "ON_USE")
 
 
 def published_files() -> list[str]:
@@ -56,12 +71,12 @@ def load_json(path: str, errors: list[str]) -> dict | None:
     An empty object is returned as {}, so callers can validate its missing fields.
     """
     try:
-        data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        data = read_json(ROOT / path)
     except FileNotFoundError:
         errors.append(f"{path}: missing")
         return None
-    except json.JSONDecodeError as exc:
-        errors.append(f"{path}: invalid JSON ({exc})")
+    except InvalidJSON as exc:
+        errors.append(f"{path}: {exc}")
         return None
     if not isinstance(data, dict):
         errors.append(f"{path}: top level must be an object")
@@ -84,16 +99,10 @@ def check_inventory(files: list[str], errors: list[str]) -> list[str]:
 def check_manifests(errors: list[str]) -> None:
     portable = load_json("plugin.json", errors)
     claude = load_json(".claude-plugin/plugin.json", errors)
-    if portable:
-        if portable.get("$schema") != AGENT_PLUGINS_SCHEMA:
-            errors.append(f"plugin.json: $schema must be {AGENT_PLUGINS_SCHEMA}")
-        unknown = sorted(set(portable) - AGENT_PLUGINS_FIELDS)
-        if unknown:
-            errors.append(f"plugin.json: fields not in Agent Plugins 1.0: {', '.join(unknown)}")
-        if not AGENT_PLUGINS_NAME.match(str(portable.get("name", ""))):
-            errors.append("plugin.json: name does not meet the Agent Plugins name rules")
+    if portable is not None:
+        check_agent_plugins_schema("plugin.json", portable, errors)
     for path, manifest in (("plugin.json", portable), (".claude-plugin/plugin.json", claude)):
-        if not manifest:
+        if manifest is None:
             continue
         if manifest.get("name") != PLUGIN_NAME:
             errors.append(f"{path}: name must be {PLUGIN_NAME!r}")
@@ -101,11 +110,33 @@ def check_manifests(errors: list[str]) -> None:
             errors.append(f"{path}: version must be MAJOR.MINOR.PATCH")
         if "skills" in manifest:
             errors.append(f"{path}: remove `skills`; both hosts discover the root skills/ directory")
-    if portable and claude and portable.get("version") != claude.get("version"):
+    if portable is not None and claude is not None and portable.get("version") != claude.get("version"):
         errors.append(
             f"version mismatch: plugin.json {portable.get('version')!r} vs "
             f".claude-plugin/plugin.json {claude.get('version')!r}"
         )
+
+
+def check_agent_plugins_schema(path: str, manifest: dict, errors: list[str]) -> None:
+    """Report every violation of the Agent Plugins 1.0.0 plugin.json schema, one line per field."""
+    try:
+        from jsonschema import Draft202012Validator  # imported here: publish_release.py loads this module too
+    except ImportError:
+        errors.append(f"{path}: cannot validate against the Agent Plugins schema: the jsonschema package is "
+                      "not installed (run `pip install -r scripts/requirements.txt`)")
+        return
+    try:
+        schema = json.loads(AGENT_PLUGINS_SCHEMA_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"{AGENT_PLUGINS_SCHEMA_FILE}: cannot read the Agent Plugins schema ({exc})")
+        return
+    if schema.get("$id") != AGENT_PLUGINS_SCHEMA:
+        errors.append(f"{AGENT_PLUGINS_SCHEMA_FILE}: $id is {schema.get('$id')!r}, expected {AGENT_PLUGINS_SCHEMA}")
+        return
+    validator = Draft202012Validator(schema)
+    for error in sorted(validator.iter_errors(manifest), key=lambda e: [str(p) for p in e.absolute_path]):
+        field = "/".join(str(p) for p in error.absolute_path) or "(top level)"
+        errors.append(f"{path}: {field}: {error.message} (Agent Plugins 1.0.0 schema, `{error.validator}`)")
 
 
 def single_entry(path: str, data: dict, errors: list[str]) -> dict:
@@ -115,6 +146,8 @@ def single_entry(path: str, data: dict, errors: list[str]) -> dict:
     if not isinstance(plugins, list):
         errors.append(f"{path}: `plugins` must be a list")
         return {}
+    if not all(isinstance(p, dict) for p in plugins):
+        errors.append(f"{path}: every entry in `plugins` must be an object")
     entries = [p for p in plugins if isinstance(p, dict) and p.get("name") == PLUGIN_NAME]
     if len(entries) != 1 or len(plugins) != 1:
         errors.append(f"{path}: must list exactly one plugin, {PLUGIN_NAME!r} (found {len(plugins)} entries)")
@@ -125,10 +158,10 @@ def single_entry(path: str, data: dict, errors: list[str]) -> dict:
 def check_marketplaces(errors: list[str]) -> None:
     path = ".claude-plugin/marketplace.json"
     data = load_json(path, errors)
-    if data:
+    if data is not None:
         entry = single_entry(path, data, errors)
-        if entry and entry.get("source") != "./":
-            errors.append(f'{path}: source must be "./" (the repository root)')
+        if entry:
+            check_source(path, entry, "github", errors)
         if entry and "version" in entry:
             errors.append(f"{path}: set the version in .claude-plugin/plugin.json only")
         if not isinstance(data.get("owner"), dict) or not data["owner"].get("name"):
@@ -137,22 +170,57 @@ def check_marketplaces(errors: list[str]) -> None:
     path = ".agents/plugins/marketplace.json"
     data = load_json(path, errors)
     if data is not None:
+        interface = data.get("interface")
+        if interface is not None and not isinstance(interface, dict):
+            errors.append(f"{path}: `interface` must be an object")
+        elif isinstance(interface, dict) and "displayName" in interface and not (
+                isinstance(interface["displayName"], str) and interface["displayName"].strip()):
+            errors.append(f"{path}: interface.displayName must be a non-empty string")
         entry = single_entry(path, data, errors)
-        source = entry.get("source") if entry else None
-        if entry and source not in ("./", {"source": "local", "path": "./"}):
-            errors.append(f'{path}: source must be {{"source": "local", "path": "./"}}')
-        policy = entry.get("policy", {}) if entry else {}
-        if entry and not (policy.get("installation") and policy.get("authentication") and entry.get("category")):
-            errors.append(f"{path}: policy.installation, policy.authentication and category are required")
+        if entry:
+            check_codex_entry(path, entry, errors)
+
+
+def check_source(path: str, entry: dict, kind: str, errors: list[str]) -> None:
+    """The entry must install the repository of plugin.json at the release tag of its version.
+
+    kind is the host's form of a Git source: "github" (Claude Code,
+    https://code.claude.com/docs/en/plugins/marketplace-reference) or "url" (Codex,
+    https://developers.openai.com/codex/plugins/build).
+    """
+    manifest = load_json("plugin.json", [])  # check_manifests reports its problems
+    repository = str((manifest or {}).get("repository", ""))
+    location = {"repo": repository.removeprefix("https://github.com/")} if kind == "github" else {"url": f"{repository}.git"}
+    expected = {"source": kind, **location, "ref": f"v{(manifest or {}).get('version')}"}
+    if entry.get("source") != expected:
+        errors.append(f"{path}: source must be {json.dumps(expected)} (this repository at the release tag of "
+                      f"plugin.json), found {json.dumps(entry.get('source'))}")
+
+
+def check_codex_entry(path: str, entry: dict, errors: list[str]) -> None:
+    check_source(path, entry, "url", errors)
+    policy = entry.get("policy")
+    if not isinstance(policy, dict):
+        errors.append(f"{path}: `policy` must be an object with installation and authentication "
+                      "(policy.installation, policy.authentication and category are required)")
+    else:
+        for key, allowed in (("installation", CODEX_INSTALLATION_POLICIES),
+                             ("authentication", CODEX_AUTHENTICATION_POLICIES)):
+            if policy.get(key) not in allowed:
+                errors.append(f"{path}: policy.{key} must be one of {', '.join(allowed)}, found {policy.get(key)!r}")
+    category = entry.get("category")
+    if not (isinstance(category, str) and category.strip()):
+        errors.append(f"{path}: category must be a non-empty string, found {category!r}")
 
 
 def check_generated(errors: list[str]) -> None:
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "build_rule_install_commands.py"), "--check"],
-        cwd=ROOT, capture_output=True, text=True,
-    )
-    if result.returncode != 0:
-        errors.append((result.stdout + result.stderr).strip())
+    for generator in ("build_rule_install_commands.py", "build_skill_catalog.py"):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / generator), "--check"],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        if result.returncode != 0:
+            errors.append((result.stdout + result.stderr).strip())
 
 
 def check_claude_validate(report_path: str, skills: list[str], errors: list[str]) -> None:

@@ -1,3 +1,5 @@
-# Dependencies of scripts/validate_skills.py.
-# skills-ref: reference validator of the Agent Skills specification (Apache-2.0).
-skills-ref==0.1.1
+# Dependencies of scripts/validate_skills.py, scripts/build_skill_catalog.py and scripts/check_distribution.py.
+# PyYAML: reads the YAML frontmatter of SKILL.md, with its safe loader (MIT).
+PyYAML==6.0.4
+# jsonschema: validates plugin.json against the vendored Agent Plugins schema, JSON Schema 2020-12 (MIT).
+jsonschema==4.26.0

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Tamarper63/andy-agent-skills/blob/main/SECURITY.md
+    about: Do not open a public issue. Follow the private reporting instructions in the security policy, and do not post credentials or unpublished vulnerability details.
+  - name: Report a conduct concern privately
+    url: https://github.com/Tamarper63/andy-agent-skills/blob/main/CODE_OF_CONDUCT.md#reporting
+    about: Use the private reporting channel in the Code of Conduct. Do not post private information in a public issue.

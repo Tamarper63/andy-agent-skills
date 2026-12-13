@@ -1,10 +1,9 @@
 ---
 name: create-or-fully-redesign-ui-ux
-description: Design and implement a new website or application interface, or fully redesign an existing one when its current visual and interaction direction should be replaced. Use when an agent must inspect the product and project, derive the UI/UX from verified product context, present three materially distinct product-specific options when no direction has been approved, implement the selected or supplied direction in the available design or source files, and verify functional, responsive, accessibility, and visual-system integrity. Do not use when the existing design concept should be preserved and optimized.
-compatibility: Needs read and write access to the project or design files and permission to run the project's build and tests. A way to view the rendered interface, and web access to official platform and accessibility guidance, strengthen the checks. Without write access, you receive the design without its implementation.
+description: Use when building a new website or app interface, or fully redesigning one whose visual and interaction direction should be replaced; offers three options if no direction is approved, then implements.
 metadata:
   author: "Andy Agent Lab"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Create or Fully Redesign a Website or App Interface
@@ -40,7 +39,7 @@ Determine the mode from the request and available material. Do not require the u
 Use when the user wants design alternatives or no design direction has been approved.
 
 - Produce three materially distinct, product-specific design options.
-- Do not implement, merge, or select an option without explicit approval.
+- Do not implement, merge, or select an option without explicit approval. When the user leaves the choice to you, that is approval: select the option the evidence best supports, explain why, and implement it.
 - Continue to implementation after the user selects an option.
 
 ### IMPLEMENT_DIRECTION
@@ -56,7 +55,7 @@ Use when the user supplies or approves a sufficiently specific direction.
 ### Evidence
 
 1. Read all supplied requirements, research, content, brand material, interface material, design files, relevant source code, components, tokens, references, constraints, and prior decisions before designing or editing.
-2. Locate available material in the conversation, attachments, workspace, or authorized sources. Ask only for specific essential material that is missing or inaccessible.
+2. Locate available material in the conversation, attachments, workspace, or authorized sources. If essential material is still missing, name it and continue with the work that does not depend on it.
 3. Distinguish:
    - SUPPLIED_FACT: directly supported by supplied material
    - REQUIREMENT: an explicit objective, boundary, or constraint
@@ -124,7 +123,7 @@ Identify and inspect:
 - legal, privacy, regulatory, accessibility, and delivery requirements
 - supplied success criteria
 
-Report material that was unavailable or could not be inspected. If a missing fact would change the product structure, required functionality, protected brand elements, or design direction, ask one focused question and stop only the dependent work.
+Report material that was unavailable or could not be inspected. If a missing fact would change the product structure or design direction, use the choice the evidence best supports, label it ASSUMPTION, and continue. Ask one focused question only when a wrong choice would alter required functionality or protected brand elements, and stop only the dependent work.
 
 ### 2. Establish the design basis
 
@@ -152,7 +151,7 @@ For each option, define:
 
 Make the options structurally and visually distinct. Do not return palette swaps, superficial themes, generic card grids, unexplained gradients, interchangeable SaaS layouts, or other AI-default aesthetics.
 
-Return REQUIRES_APPROVAL and wait for selection. Do not implement an unapproved option.
+Return REQUIRES_APPROVAL and wait for selection, unless the user left the choice to you. Do not implement an unapproved option.
 
 ### 4. Define the approved system
 

@@ -1,0 +1,93 @@
+name: Release skills
+
+# Pushing a tag vMAJOR.MINOR.PATCH is the only way to start a release. The workflow validates the
+# tagged commit, builds one file per skill, rule and prompt template, attaches them to a draft release,
+# verifies them, and publishes the release. Branch pushes and pull requests never run it.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions: {}
+
+jobs:
+  validate:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate-skills.yml
+
+  package:
+    needs: validate
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Release version policy: the tag must be v<version> of both plugin manifests. Runs before any
+      # draft, upload or other change on GitHub; publish_release.py publish checks it again.
+      - name: Check the tag against the plugin versions, and the checked-out commit
+        run: |
+          python scripts/publish_release.py check-tag "$GITHUB_REF_NAME"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo "::error::HEAD is not $GITHUB_SHA"; exit 1; }
+
+      - name: Build the release files and compare them with the files Git tracks at the tag
+        run: |
+          python scripts/package_skills.py build --output "$RUNNER_TEMP/release-files"
+          git ls-files -z -- skills rules prompt-templates > "$RUNNER_TEMP/source-files"
+          python scripts/package_skills.py verify --output "$RUNNER_TEMP/release-files" --expected-files "$RUNNER_TEMP/source-files"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          # Release files only: the folder also holds the packager's ownership record, which is not released.
+          path: |
+            ${{ runner.temp }}/release-files/*.zip
+            ${{ runner.temp }}/release-files/*.md
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # One publication at a time across all tags, so the Latest decision sees every earlier release.
+    # queue: max keeps later runs waiting instead of cancelling them.
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: ${{ runner.temp }}/release-files
+
+      - name: Re-verify the downloaded files against the tagged source
+        run: python scripts/package_skills.py verify --output "$RUNNER_TEMP/release-files"
+
+      - name: Create or resume the draft, upload and verify the files, then publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python scripts/publish_release.py publish
+          --repo "$GITHUB_REPOSITORY"
+          --tag "$GITHUB_REF_NAME"
+          --sha "$GITHUB_SHA"
+          --assets "$RUNNER_TEMP/release-files"

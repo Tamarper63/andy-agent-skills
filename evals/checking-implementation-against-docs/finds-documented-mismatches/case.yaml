@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: checking-implementation-against-docs/finds-documented-mismatches
+context:
+  scaffold_script: fixture.sh

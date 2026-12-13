@@ -1,19 +1,20 @@
 ---
 name: verifying-facts-with-web-search
 description: >-
-  Verifies current, changing, specialized, or citation-required public facts
-  using web search. Produces cited findings, source comparisons, and explicit
-  evidence limits. Use to answer factual questions or verify public claims.
+  Use when a question or claim depends on current public facts that may have
+  changed, such as versions, prices, policies, laws, or recent events, and
+  needs a web search with cited sources.
 metadata:
   author: "Andy Agent Lab"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
-# Verify Facts With Web Search
+# Verify Current Facts With Web Search
 
 ## Task
 
-Answer the question or verify the claim using inspected public sources.
+Establish what is true today: answer the question or verify the claim using
+inspected public sources.
 Limit conclusions to what the evidence supports.
 
 ## Rules
@@ -31,9 +32,14 @@ Limit conclusions to what the evidence supports.
 
 ### Recency
 
-- Default: last 30 days, unless the user specifies another window.
-- If insufficient: expand to the last 12 months and disclose the expansion.
-- Do not silently extend the window further.
+- The goal is the fact as it stands today, unless the user asks about another date.
+- Search the last 30 days first. If that is insufficient, expand to the last
+  12 months and disclose the expansion.
+- An older source is valid when it is still the one in force, such as a standard,
+  a law, or the documentation of the current version. Check that nothing has
+  replaced, amended, or withdrawn it, and state its date and that check.
+- If you cannot establish that an older source is still current, report its
+  content as of its date and mark the current status `NOT VERIFIED`.
 - Distinguish publication, update, event, effective, and access dates.
 - Do not assert date compliance when the relevant date is unknown.
 
@@ -54,10 +60,11 @@ Limit conclusions to what the evidence supports.
      `INSUFFICIENT_EVIDENCE` and name the evidence needed.
 
 2. Define the claim, scope, required evidence, and date anchoring the search window.
-   - Take the question or claim from the request. If it cannot be identified, ask for it.
+   - Take the question or claim from the request. If several readings fit, verify
+     the most likely one and state it. Ask only when there is no question or claim at all.
    - Take the organization, product, version, jurisdiction, timeframe, source
-     restrictions, and citation requirements from the request and context. Ask only
-     when a missing detail would change which evidence applies.
+     restrictions, and citation requirements from the request and context. If a missing
+     detail would change the answer, cover the main cases and say which one applies when.
 
 3. Search primary and official sources. Apply the recency rules. Include any
    source the user points to, and check it like any other source.

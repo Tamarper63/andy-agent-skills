@@ -7,7 +7,11 @@
   "plugins": [
     {
       "name": "andy-agent-skills",
-      "source": "./",
+      "source": {
+        "source": "github",
+        "repo": "Tamarper63/andy-agent-skills",
+        "ref": "v0.2.0"
+      },
       "description": "Andy Agent Lab skills for evidence-based code review, testing, UI/UX, SEO, writing and fact verification."
     }
   ]

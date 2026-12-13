@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: performing-deep-analysis/does-not-invent-measurements
+context:
+  scaffold_script: fixture.sh

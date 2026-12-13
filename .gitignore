@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 .DS_Store
 dist/
+evals/results/
 
 # Migration source kept on disk by the maintainer; never part of the published tree.
 # Its skills/*/SKILL.md copies would be discovered by `gh skill install` as duplicates.

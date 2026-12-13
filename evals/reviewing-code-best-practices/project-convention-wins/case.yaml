@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: reviewing-code-best-practices/project-convention-wins
+context:
+  scaffold_script: fixture.sh

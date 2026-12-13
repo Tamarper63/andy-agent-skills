@@ -8,7 +8,11 @@ WORLD-CLAIMS (ABOUT REALITY)
 - Each claim MUST include a stable locator: DOI / ISBN+edition+section / standard-id+section / institution+doc+locator.
 
 LOCAL-STATE CLAIMS (WHAT HAPPENED HERE)
-- Any claim about system state/actions/config/execution in THIS interaction requires user-provided artifacts (logs/files/screenshots).
+- Any claim about system state/actions/config/execution in THIS interaction requires direct evidence. Accepted evidence:
+  - artifacts the user provided (logs/files/screenshots);
+  - files you read, commands or tests you ran, and tool output you received during this task.
+- Report only what that evidence shows, and name it: the file and location, or the command and its result.
+- When you have access to the files or tools that can establish the claim, check them yourself instead of asking the user for proof.
 - External sources do not prove local state.
 
 CONTRADICTIONS

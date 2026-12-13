@@ -1,10 +1,9 @@
 ---
 name: reviewing-architecture-boundaries
-description: Reviews software architecture and module boundaries from inspected code or design material - evidence-based architecture classification, layering violations, dependency direction, boundary leakage, interface contract drift, state ownership, and coupling - and proposes the smallest structural change set with a confidence score. Use when the main question is whether system structure, layers, ownership, or dependency flow are correct. Not for framework best-practice sweeps, code-quality review, security review, or performance tuning.
-compatibility: Needs read access to the code or design material under review (repository, files, or pasted excerpts). No network access required. Read-only; does not modify files.
+description: Use when the question is whether system structure is correct - layering, dependency direction, module boundaries, interface contracts, state ownership, or coupling. Not for code-quality reviews.
 metadata:
   author: Andy Agent Lab
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Review Architecture and Boundaries
@@ -32,10 +31,11 @@ Perform an architecture-focused review of the requested code or design materials
 ## NON-GOALS
 
 - Do not invent a target architecture that is not evidenced in the materials.
+- Do not modify files: the changeset plan in D is a proposal.
 
 ## EVIDENCE GATHERING
 
-- Review the system, repository, directory, module, or design material the user names or points to. When the target is in the workspace, inspect it directly: directory and package layout, module boundaries, actual imports and calls, interface and schema definitions, state and persistence access, and configuration. For a repository or many files, scan module structure and dependency relationships systematically rather than stopping at the first match. If several systems or subtrees fit the request, ask which one.
+- Review the system, repository, directory, module, or design material the user names or points to. When the target is in the workspace, inspect it directly: directory and package layout, module boundaries, actual imports and calls, interface and schema definitions, state and persistence access, and configuration. For a repository or many files, scan module structure and dependency relationships systematically rather than stopping at the first match. If several systems or subtrees fit the request, review the one it best supports, or all of them when they are parts of one system, and state the choice in A.
 - While mapping boundaries, read [references/boundary-checks.md](references/boundary-checks.md) and apply its questions to the categories being reviewed.
 - Take the review goal from the request. If the request names only the target, review every category in REVIEW SCOPE.
 - Establish language, framework, runtime, platform, and deployment constraints from the request, then from manifests, build files, and configuration. Record constraints that remain unknown in A.

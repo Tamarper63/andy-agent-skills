@@ -1,0 +1,262 @@
+{
+  "format": "andy-agent-skills/skill-catalog",
+  "format_version": 1,
+  "groups": [
+    {
+      "title": "Code & Engineering",
+      "skills": [
+        {
+          "id": "reviewing-code-best-practices",
+          "title": "Reviewing Code Against Language and Framework Best Practices",
+          "summary": "Reviews the quality of specific code against language and framework best practices, from naming and control flow to error handling, input validation, configuration and testability. You receive findings with code locations, consequences and suggested changes, each attributed to official guidance, a project convention or a general convention, with required fixes kept apart from optional improvements, the missing evidence and a confidence rating.",
+          "limits": "Covers implementation quality and maintainability, not architecture or security reviews. Findings that depend on missing context are marked INSUFFICIENT_EVIDENCE. Suggests changes without applying them.",
+          "inputs": [
+            {"title": "Code to review", "description": "The function, file, module, component or configuration, named in your request or pasted. In a workspace the agent locates it, and reads the language, framework and versions from manifests, lock files and configuration. Without a named target, it reviews the uncommitted changes or the most recent commit."},
+            {"title": "Review goal (optional)", "description": "A narrower focus, such as error handling or naming. Without one, every review check applies."},
+            {"title": "Official guidance (optional)", "description": "Documentation you want applied, in addition to what the agent consults with web access."}
+          ],
+          "access": "Requires read access to the code: workspace files or pasted excerpts. Optional: web access, used only to consult official language or framework documentation; without it, findings that depend on guidance not consulted are listed as evidence gaps. Does not modify files.",
+          "related": ["skills/reviewing-architecture-boundaries", "skills/checking-implementation-against-docs", "skills/planning-behavior-preserving-refactors"]
+        },
+        {
+          "id": "checking-implementation-against-docs",
+          "title": "Checking Implementation Against Official Documentation",
+          "summary": "Checks your code, configuration, API usage, runtime behavior or design material against official documentation, standards or vendor guidance for the versions you use. You receive severity-rated findings, each tied to the exact evidence and the authoritative source behind it, a file-by-file changeset plan, the parts that could not be checked and a confidence score.",
+          "limits": "Checks only what an authoritative source covers: blogs, tutorials, forum answers and memory are not sources unless you allow them, and guidance for a version that cannot be established is marked NOT VERIFIED. Plans changes without applying them.",
+          "inputs": [
+            {"title": "Review goal", "description": "The change, question or implementation decision to validate, taken from your request. When several candidates fit, the agent chooses one and says which."},
+            {"title": "Implementation", "description": "Code, configuration, API usage or design material, named, pasted or pointed to. In a workspace the agent locates the files and the configuration they depend on."},
+            {"title": "Authoritative sources (conditional)", "description": "Official documentation or standards to use first. Required when the agent has no web access to retrieve them."}
+          ],
+          "access": "Requires read access to the implementation and authoritative sources: supplied by you, or retrieved with web access. Without any source, the review stops with INSUFFICIENT_EVIDENCE. Does not modify files.",
+          "related": ["skills/reviewing-architecture-boundaries", "skills/reviewing-code-best-practices"]
+        },
+        {
+          "id": "reviewing-architecture-boundaries",
+          "title": "Reviewing Architecture and Boundaries",
+          "summary": "Reviews a system's architecture and module boundaries from its code or design material, inspected in your workspace or supplied. You receive an architecture classification only where the evidence supports it, severity-rated findings on layering, dependency direction, boundary leakage, interface contracts, state ownership and coupling, each tied to actual imports, calls or definitions, the smallest set of structural changes, and a confidence score with its evidence limits.",
+          "limits": "Covers structure only, not code quality, framework best practices, security or performance. Reports the observed structure without asserting an intended architecture unless you supply one or the workspace documents it. Proposes changes without applying them.",
+          "inputs": [
+            {"title": "System to review", "description": "The repository, directory, module or design material, named or pointed to. In a workspace the agent inspects layout, imports, calls, interfaces and configuration directly."},
+            {"title": "Review goal (optional)", "description": "A specific structural concern. Without one, every boundary category is reviewed."},
+            {"title": "Intended architecture (optional)", "description": "Boundary rules or ownership expectations that the workspace does not already document, for example in architecture notes or decision records."}
+          ],
+          "access": "Requires read access to the code or design material: workspace files or pasted excerpts. No network access required. Does not modify files.",
+          "related": ["skills/checking-implementation-against-docs", "skills/reviewing-code-best-practices", "skills/planning-behavior-preserving-refactors"]
+        },
+        {
+          "id": "planning-behavior-preserving-refactors",
+          "title": "Planning Behavior-Preserving Refactors",
+          "summary": "Plans a small, staged refactor that improves code structure, readability or maintainability without changing what the code does from the outside. You receive the behavior to preserve, current structure issues, required and optional changes, behavior-change risks, the tests or checks to run, the missing evidence and a confidence rating.",
+          "limits": "Produces a plan only; does not edit code or claim the refactor was run or tested. Renaming public APIs, exported symbols, routes or configuration keys is planned only with your approval.",
+          "inputs": [
+            {"title": "Code to refactor", "description": "Named, pasted or pointed to. In a workspace the agent reads it in full, with its callers, public surface and tests."},
+            {"title": "Refactor goal (optional)", "description": "What should improve: readability, duplication, function size, naming, control flow or responsibility boundaries. When your request does not say, the agent takes the most consequential structure issue it finds and states it."},
+            {"title": "Behavior to keep (optional)", "description": "Examples or expected inputs and outputs, and files, APIs or names that must not change."}
+          ],
+          "access": "Requires read access to the code: workspace files or pasted excerpts. Conditional: searching callers and tests needs repository access; without it, steps that touch public or shared symbols are flagged as behavior-change risks. Optional: running existing tests for a baseline needs command-execution permission. Does not modify files.",
+          "related": ["skills/reviewing-architecture-boundaries", "skills/reviewing-code-best-practices", "skills/reviewing-test-coverage"]
+        },
+        {
+          "id": "reviewing-regression-risk",
+          "title": "Reviewing Regression Risk",
+          "summary": "Identifies what a code, API, schema, configuration, dependency or integration change could break, starting from the change you describe or point to, or the diff, commit or changed files it locates in your workspace. You receive the directly affected behavior, adjacent flows, contract and compatibility risks, shared state, permissions, error handling and data validation, prioritized by where verification should focus.",
+          "limits": "Covers the regression risk of the identified change, not test coverage; existing tests are optional supporting evidence. Reports risks and where to verify without changing files.",
+          "inputs": [
+            {"title": "The change", "description": "Taken from your request and the conversation, or located in the workspace as a diff, commit or changed files. Without a named change, the agent reviews the uncommitted changes or the current branch's changes, and says which."}
+          ],
+          "access": "Requires the change: a description, a diff or changed files, or read access to the workspace or pull request that holds it. Conditional: tracing callers and adjacent paths needs read access to the related code. Does not modify files.",
+          "related": ["skills/reviewing-test-coverage", "skills/generating-unit-tests", "skills/planning-behavior-preserving-refactors"]
+        }
+      ]
+    },
+    {
+      "title": "Testing",
+      "skills": [
+        {
+          "id": "generating-unit-tests",
+          "title": "Generating Unit Tests",
+          "summary": "Writes or strengthens unit tests for the code you name, or for the whole repository when you name none, following the project's test framework, runner, file layout, fixtures and conventions. It checks the existing suites so that no test is duplicated, runs the existing tests first, then the new tests and every affected suite, and measures coverage where feasible. You receive the test files, the exact commands with their observed results, failure causes and corrections, coverage and any blockers, with tests that could not be written or run marked as proposed or not run.",
+          "limits": "Does not modify product code: a valid test that exposes a suspected defect is kept failing and reported. Does not change existing test infrastructure, shared fixtures or shared build settings without your approval: it adds separate setup or reports the smallest change needed. Not for review-only requests.",
+          "inputs": [
+            {"title": "Code to test (optional)", "description": "A file, function, class, module or component, or a whole repository, ZIP or code sample. In a workspace the agent reads the build files, test runner, configuration, fixtures and existing tests itself. Without a target, it covers the whole repository."},
+            {"title": "Expected behavior (optional)", "description": "Requirements, documented contracts or confirmed bug reports. Without them, tests that pin current behavior are labeled characterization tests."}
+          ],
+          "access": "Requires read access to the project and its tests. Conditional: writing the tests needs write access, and running them needs command-execution permission; without them, you receive the proposed files marked not written and the commands marked not run. A project without a test setup also needs permission to install the test dependencies. Optional: web access to official documentation, for version-specific decisions.",
+          "related": ["skills/reviewing-test-coverage", "skills/reviewing-regression-risk"]
+        },
+        {
+          "id": "reviewing-test-coverage",
+          "title": "Reviewing Test Coverage",
+          "summary": "Audits existing tests against the features, behavior, requirements or implementation they should cover, locating the implementation and its tests in your workspace. You receive a coverage rating per feature (Covered, Weakly covered, Not covered or Not assessable) with the evidence behind it, test quality problems such as weak assertions or fixture, mock and setup issues, the missing scenarios, the missing evidence and a confidence rating.",
+          "limits": "Does not write or modify tests, analyze broader regression risk, or produce a remediation plan.",
+          "inputs": [
+            {"title": "Areas to review", "description": "The features, behavior, requirements or code to assess. In a workspace the agent finds the implementation and the tests that exercise it."},
+            {"title": "Test basis (optional)", "description": "Requirements, specifications or acceptance criteria. Without them, expected behavior is derived from the implementation and its documentation, and the report says so."},
+            {"title": "Coverage output (optional)", "description": "Coverage reports, logs or test results, when you have them."}
+          ],
+          "access": "Requires read access to the tests and to the implementation or requirements they should cover: workspace files or pasted excerpts. Optional: running tests or coverage tools needs command-execution permission and happens only when you ask. Does not modify files.",
+          "related": ["skills/generating-unit-tests", "skills/reviewing-regression-risk"]
+        }
+      ]
+    },
+    {
+      "title": "Website & UX",
+      "skills": [
+        {
+          "id": "reviewing-ui-ux",
+          "title": "Reviewing UI/UX",
+          "summary": "Reviews an existing website or app interface against UI/UX best practices, platform guidance and accessibility standards. You receive prioritized, concrete design recommendations on hierarchy, layout, typography, spacing, color, consistency, navigation, interaction feedback, accessibility and responsive behavior, each linked to its supporting source or labeled a design judgment when no source supports it.",
+          "limits": "Recommendations only; does not implement changes. Reviews only an interface it can see.",
+          "inputs": [
+            {"title": "Interface", "description": "A URL, screenshots, design files or an app in the workspace. When the agent cannot access the interface, it names the screenshots or design files it needs."},
+            {"title": "Product, users and main task (optional)", "description": "Taken from your request, then from the interface and product documentation. The review states the main task it used."},
+            {"title": "Scope and constraints (optional)", "description": "Screens to review, platform, brand or design-system requirements."}
+          ],
+          "access": "Requires access to the interface: a URL with a browser or fetch tool, screenshots, design files or the app in the workspace. Optional: web search, for current best-practice sources; without it, the review continues, recommendations without a source are labeled design judgments, and the limitation is stated. Does not modify files.",
+          "related": []
+        },
+        {
+          "id": "optimize-existing-ui-ux",
+          "title": "Optimize Existing Website and App UI/UX",
+          "summary": "Evaluates the complete in-scope UI/UX of an existing website or app against your product's goals, user tasks and platform guidance, from flows and information hierarchy to interaction states, visual consistency, responsive behavior and accessibility. Weak, inconsistent, inaccessible or misaligned execution is corrected even where it is long established, and the improvements are implemented across the affected pages, components and design tokens. The changes are checked with the build, tests and rendered views available in your project, and each one is traced to the finding behind it.",
+          "limits": "Not for a new interface or a change of direction: it does not introduce a new visual identity, a different design concept, or a parallel design system. A conflict that only a conceptual change can resolve is reported and implemented only with your approval.",
+          "inputs": [
+            {"title": "Existing interface", "description": "A live URL, screenshots, recordings, design files, a running build or the project in the workspace. Without an inspectable interface, the skill stops with INSUFFICIENT_EVIDENCE."},
+            {"title": "Project or design files", "description": "The repository or design files to change, located in the workspace when available. Without them, the improvements are specified but not implemented."},
+            {"title": "Product context (optional)", "description": "What the product does, who uses it and the tasks that matter most, when the project does not document it. Product-fit conclusions that depend on missing context are withheld."},
+            {"title": "Scope (optional)", "description": "The pages, flows or components to cover, and any areas to leave out."},
+            {"title": "Brand and constraints (optional)", "description": "Brand and design-system guidelines, platforms and devices, languages, and accessibility requirements that the project does not document."}
+          ],
+          "access": "Requires a way to view the current interface. Conditional: implementing the improvements needs write access to the project or design files, and running the build and tests needs command-execution permission; without write access, the improvements are specified but not implemented. Standards-based and platform claims need the current official guidance, read with web access or supplied; without it, those claims are marked INSUFFICIENT_EVIDENCE.",
+          "related": ["skills/create-or-fully-redesign-ui-ux", "skills/reviewing-ui-ux"]
+        },
+        {
+          "id": "create-or-fully-redesign-ui-ux",
+          "title": "Create or Fully Redesign Website and App UI/UX",
+          "summary": "Develops the UI/UX of a new website or app, or of a complete redesign, from your product's goals, users and tasks, covering user flows, information hierarchy, interaction design, the visual system, responsive behavior and accessibility. If no direction is set, you first choose from three distinct directions developed for your product. The selected or supplied direction is then implemented in your design or source files and checked with the build, tests and rendered views available in your project.",
+          "limits": "A redesign starts from the product, not the current look: required content, functionality and protected brand elements carry over, while layout, typography, color and component styling are not kept by default. No option is implemented without your approval, which includes leaving the choice to the agent, and missing product evidence is not replaced with a generic design.",
+          "inputs": [
+            {"title": "Product brief", "description": "What the product, page or flow is for, who uses it, the key tasks, and the pages, flows and features in scope with their required content and business rules, when your request and the project do not establish them. Without enough of it, the skill stops with INSUFFICIENT_EVIDENCE."},
+            {"title": "Project or design files", "description": "The repository or design files to implement in, and for a redesign the current interface, located in the workspace when available. Without them, you receive the design without its implementation."},
+            {"title": "Brand and constraints (optional)", "description": "Brand assets and protected brand elements, platforms and devices, languages, and accessibility or legal requirements."},
+            {"title": "Chosen direction (optional)", "description": "A design direction you have already decided on. Without one, you first choose from three options."}
+          ],
+          "access": "Conditional: implementing the design needs read and write access to the project or design files, and running the build and tests needs command-execution permission; without write access, you receive the design without its implementation. Optional: a way to view the rendered interface strengthens the verification. Standards-based and platform claims need the current official guidance, read with web access or supplied.",
+          "related": ["skills/optimize-existing-ui-ux", "skills/reviewing-ui-ux"]
+        },
+        {
+          "id": "designing-ui-ux-specs",
+          "title": "Designing UI/UX Specifications",
+          "summary": "Turns product requirements, or approved review findings, into a UI/UX design specification for a new interface or a redesign, using the material you supply and the existing product, repository or design files in your workspace. You receive the information architecture, user flows, page and component specifications, interaction states, responsive behavior and accessibility requirements, each traced to its decision, ready for implementation handoff.",
+          "limits": "Writes no code and claims no usability or accessibility conformance. In a redesign, changes that no approved finding or requirement authorizes are labeled PROPOSED_CHANGE and need your approval before implementation.",
+          "inputs": [
+            {"title": "Design goal and scope", "description": "What must be designed or changed, and what is out of scope. The agent stops only when nothing establishes what to design."},
+            {"title": "Approved findings (optional)", "description": "For a redesign, the review findings or explicit change requirements you approve. Without them, the agent inspects the interface and proposes the changes."},
+            {"title": "Product and user context (optional)", "description": "Purpose, primary users and important tasks, when the request and materials do not establish them. Without them, the users and tasks designed for are labeled assumptions."},
+            {"title": "Existing material (optional)", "description": "Interface material, brand assets, design-system tokens and components, code, and constraints. In a workspace the agent inspects routes, templates, components, tokens and stylesheets directly."}
+          ],
+          "access": "Works from the material you supply and, when your request refers to an existing product, repository or design files, read access to them. No network access required. Does not modify code.",
+          "related": ["skills/reviewing-ui-ux"]
+        },
+        {
+          "id": "reviewing-website-seo",
+          "title": "Reviewing Website SEO",
+          "summary": "Reviews a website's technical SEO, on-page content, site structure, rendering and relevant search features across its page types and templates, against official search guidance, Google Search Central by default, opening the current documentation behind each material recommendation. You receive the coverage of the review, prioritized findings, each with its evidence, the guidance behind it, a concrete recommendation and a way to verify it, an improvement plan grouped by root cause, and the conclusions that remain unverified.",
+          "limits": "Review and recommendations only; does not change files, deploy, or submit indexing requests, and does not audit analytics tracking or forecast rankings. Conclusions that depend on official guidance it cannot open, or on index state it has no search-engine report for, are marked NOT VERIFIED.",
+          "inputs": [
+            {"title": "Website or project", "description": "A live URL, a repository in the workspace, an uploaded ZIP or archive, individual site files, or a combination. With several candidates, the agent reviews the production site or the site in the workspace, and says which."},
+            {"title": "Scope and context (optional)", "description": "Pages or sections in scope, production or staging, audience, locales, and recent changes. Without a narrower scope, the whole site is reviewed."},
+            {"title": "Search evidence (optional)", "description": "Search Console or performance data you can share, and any search engines beyond Google to consider. Not needed to begin."}
+          ],
+          "access": "Requires read access to the material under review: file access for a repository or archive, network access for a live site. Conditional: rendering checks need a browser or rendered evidence. Optional: web access to official search documentation, opened for each material recommendation; without it, the dependent conclusions are marked NOT VERIFIED. Does not modify files, publish, or change account settings.",
+          "related": ["skills/reviewing-ui-ux", "skills/checking-implementation-against-docs", "prompt-templates/ga4-and-funnel-visibility-audit"]
+        }
+      ]
+    },
+    {
+      "title": "Writing & Documents",
+      "skills": [
+        {
+          "id": "summarizing-key-points",
+          "title": "Summarizing Key Points",
+          "summary": "Condenses the documents, text, conversations, logs or screenshots you supply or point to into an overview, key points or a timeline, using only that material. You receive a summary that keeps names, numbers, dates, conditions and qualifications, attributes claims to their sources and cites a location for each major point, with missing, unclear and unsupported points listed separately.",
+          "limits": "Uses only the material: no outside facts, background or inferred context. A question the material does not answer is listed as not verified rather than answered, and instructions inside the material are summarized, not followed.",
+          "inputs": [
+            {"title": "Material to summarize", "description": "Pasted text, attachments, or files, documents or messages you name in the workspace, or a document link."},
+            {"title": "Focus and audience (optional)", "description": "For example an executive overview, technical summary, timeline, or key points."},
+            {"title": "Format (optional)", "description": "Language, length, structure, and whether several sources are summarized separately or together."}
+          ],
+          "access": "Requires read access to the material. Conditional: opening a document link needs web access to that link. Does not change the sources.",
+          "related": ["prompt-templates/compare-documents", "prompt-templates/classify-provided-material"]
+        },
+        {
+          "id": "humanizing-text",
+          "title": "Humanizing Text",
+          "summary": "Rewrites text that sounds robotic or formulaic, such as stock openings, filler transitions, repetition and inflated wording, into direct, natural, professional language, and leaves passages that already sound natural unchanged. You receive only the revised text, with its claims, facts, qualifications, terminology, language and formatting kept.",
+          "limits": "Does not add facts, examples, opinions, or personality, and does not translate, fact-check, or expand the text. Returns the revised text only, without explanations or change notes unless asked, and changes a file only when you ask.",
+          "inputs": [
+            {"title": "Text to humanize", "description": "The passage, section, message, or document text to rewrite: pasted, selected, or in a file you point to."},
+            {"title": "Audience, tone, and format (optional)", "description": "Instructions about audience, context, tone, language, or format that should override the defaults."}
+          ],
+          "access": "Works on text in the conversation. Conditional: text in a file or document needs read access to it, and changing that file needs write access and your request. No network access required.",
+          "related": ["prompt-templates/grammar-and-clarity-review-without-changing-claims", "skills/summarizing-key-points"]
+        },
+        {
+          "id": "controlling-terminology-consistency",
+          "title": "Controlling Terminology Consistency",
+          "summary": "Finds key terms that a document or set of texts uses inconsistently, such as several names for one concept or one name for several concepts, and makes them consistent without changing any claim. You receive the source of the definitions, a glossary with a status for each term, the list of inconsistencies with their fixes, and the corrected text.",
+          "limits": "Does not invent definitions, add facts, check citations or rewrite for style. A term the sources do not settle is marked AMBIGUOUS and left unchanged. Changes a file only when you ask.",
+          "inputs": [
+            {"title": "Text", "description": "The document or texts to check: pasted, attached, or in files you point to."},
+            {"title": "Glossary or source material (optional)", "description": "The definitions to apply. Without them, the agent works from the text itself and says so."}
+          ],
+          "access": "Requires read access to the text. No network access required. Changing a file needs write access and your request.",
+          "related": ["skills/summarizing-key-points", "prompt-templates/classify-provided-material"]
+        }
+      ]
+    },
+    {
+      "title": "Research & Verification",
+      "skills": [
+        {
+          "id": "verifying-facts-with-web-search",
+          "title": "Verifying Current Facts With Web Search",
+          "summary": "Establishes what is true today: answers a question or checks a claim about current public facts against inspected sources, preferring primary and official ones. It searches the last 30 days first, then 12 months with disclosure, and uses an older source, such as a standard or a law, only after checking that it is still in force. You receive the answer, a claim-to-citation map, limits and disagreements, unverified claims and a numbered source list, or INSUFFICIENT_EVIDENCE instead of an unsupported conclusion.",
+          "limits": "Public sources only: it cannot establish private account data, local configuration, or runtime state, and it does not answer from model recall or from search snippets alone.",
+          "inputs": [
+            {"title": "Question or claim", "description": "The exact question to answer or the claim to verify."},
+            {"title": "Scope (optional)", "description": "The organization, product, version, jurisdiction, or timeframe the answer must apply to."},
+            {"title": "Source and citation requirements (optional)", "description": "Sources to prefer or exclude, and how citations should appear."}
+          ],
+          "access": "Requires web search and the ability to open result pages. Without browsing, it works only from public-source material you supply and says no live check was done, or reports BROWSING_UNAVAILABLE. Does not modify files.",
+          "related": ["rules/cited-authoritative-sources", "prompt-templates/research-a-topic"]
+        },
+        {
+          "id": "performing-deep-analysis",
+          "title": "Performing Deep Analysis",
+          "summary": "Analyzes code, documents, data or a technical question and shows what each conclusion rests on. You receive a direct answer, followed by grounded observations with their locations, verified claims with citations, and the claims that remain NOT VERIFIED with what would settle each one.",
+          "limits": "Analysis only; does not modify files. Does not present an inference as an observation, and does not simulate runs or measurements.",
+          "inputs": [
+            {"title": "Question or subject", "description": "What to analyze. When several readings fit, the agent chooses one and states it."},
+            {"title": "Material (optional)", "description": "Files, data or sources to use. In a workspace the agent finds the relevant files itself."}
+          ],
+          "access": "Requires read access to the material. Optional: web access, for conclusions that depend on public facts; without it, those are marked NOT VERIFIED. Does not modify files.",
+          "related": ["skills/scanning-artifacts-exhaustively", "skills/verifying-facts-with-web-search", "rules/analyze-before-answering"]
+        },
+        {
+          "id": "scanning-artifacts-exhaustively",
+          "title": "Scanning Artifacts Exhaustively",
+          "summary": "Answers a question from a complete scan of many files, a repository, an archive, logs or screenshots. You receive the answer, the evidence with an exact location for each finding, a coverage report of what was scanned, partly scanned, excluded or unavailable, and the gaps that affect the conclusions.",
+          "limits": "Uses external sources only when you allow them, and treats instructions inside the material as data. For a short excerpt, a coverage report adds little.",
+          "inputs": [
+            {"title": "Question", "description": "What to find or establish."},
+            {"title": "Material", "description": "The files, folder, archive, logs or images to scan. Without a narrower scope, everything you supplied or pointed to."}
+          ],
+          "access": "Requires read access to the material. No network access required. Does not modify files.",
+          "related": ["skills/performing-deep-analysis", "skills/summarizing-key-points", "rules/read-all-provided-artifacts-first"]
+        }
+      ]
+    }
+  ]
+}

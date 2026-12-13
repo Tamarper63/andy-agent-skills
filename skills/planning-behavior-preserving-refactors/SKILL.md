@@ -1,10 +1,9 @@
 ---
 name: planning-behavior-preserving-refactors
-description: Plans a small, staged refactor that improves code structure, readability, or maintainability while preserving externally visible behavior - identifying the behavior to preserve, current structure issues, required versus optional changes, behavior-change risks, and the tests or checks to run. Use before extracting functions, reducing duplication, simplifying control flow, renaming internals, or separating responsibilities. Produces a plan only; does not edit code or claim the refactor was run or tested.
-compatibility: Needs read access to the code to refactor (repository or pasted excerpts); searching callers and existing tests improves the plan. Running existing tests for a baseline is optional and requires command-execution permission. Does not modify files.
+description: Use when planning a behavior-preserving refactor, or before extracting functions, reducing duplication, simplifying control flow, or separating responsibilities. Produces a plan only; no code edits.
 metadata:
   author: Andy Agent Lab
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Plan a Behavior-Preserving Code Refactor
@@ -27,12 +26,12 @@ Do not invent project files, dependencies, tests, runtime output, logs, or hidde
 
 ## CODE AND CONTEXT
 
-- Plan the refactor for the code the user names, pastes, or points to. When the request refers to code in the workspace, locate it and read it in full. If several files or symbols fit, ask which one.
-- Take the refactor goal from the request. If the request names the code but not what should improve, ask before planning; the goal determines which changes belong in the plan.
+- Plan the refactor for the code the user names, pastes, or points to. When the request refers to code in the workspace, locate it and read it in full. If several files or symbols fit, choose the one the request, the conversation, and the workspace best support, state the choice, and continue.
+- Take the refactor goal from the request. If the request names the code but not what should improve, derive the goal from the most consequential structure issue you find, state it in A, and limit the plan to it.
 - With repository access, find callers and usages of the affected symbols, the public or exported surface, configuration keys the code reads, and the tests that exercise it. Identify the behavior to preserve from this evidence, from examples or expected inputs and outputs the user supplies, and from the files, APIs, or names the user says must not change.
-- Run existing tests to record a baseline only when command execution is permitted and the user agrees; report the actual command and result. Otherwise list the commands in H as not run.
+- Run the existing tests that cover the code to record a baseline when command execution is permitted and the tests stay local; report the actual command and result. Otherwise list the commands in H as not run.
 - When callers or tests cannot be searched, as with a pasted excerpt, still plan the refactor. Flag steps that touch public or shared symbols as BEHAVIOR_CHANGE_RISK and list the missing search in I.
-- If the code cannot be located or identified, ask for it and stop.
+- If no code can be located after searching, state what is missing and stop.
 
 ## BEHAVIOR-PRESERVATION RULES
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "andy-agent-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Andy Agent Lab skills for evidence-based code review, testing, UI/UX, SEO, writing and fact verification.",
   "author": {
     "name": "Andy Agent Lab"

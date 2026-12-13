@@ -1,41 +1,95 @@
 ---
 name: generating-unit-tests
-description: Generates focused unit tests for specified code in a repository, ZIP, or code sample, following the project's existing test framework, runner, file layout, fixtures, and conventions, then runs the narrowest relevant test command when possible and reports the actual result. Use when new unit tests are needed for a file, function, class, module, or component. Not for auditing whether existing tests are adequate.
-compatibility: Needs read access to the project and its existing tests. Writing test files and running tests require file-write and command-execution permission; without them, returns the proposed tests and marks them not written and not run.
+description: Use when asked to write, add, or strengthen unit tests, or set up unit testing, for a repository, ZIP, code sample, or specific target. Not for review-only requests or product code fixes.
 metadata:
   author: Andy Agent Lab
-  version: "1.1.0"
+  version: "2.0.0"
 ---
 
-# Generate Unit Tests From a Repository, ZIP, or Code
-
-Generate unit tests for code in a repository, ZIP, or code sample.
+# Generate Unit Tests
 
 ## TASK
 
-Inspect the code and its project, and create focused unit tests for the specified code.
+Generate or improve unit tests for the requested code.
+Verify the results against the expected behavior and the original scope.
 
-## INSTRUCTIONS
+## SCOPE
 
-- Test the code the user names, pastes, or points to. When the request refers to code in the workspace, locate the file, function, class, module, or component and read it with its dependencies. If several candidates fit, ask which one.
-- Identify the language, test framework, test runner, file structure, and existing testing conventions from the project: test configuration, package or build files, and existing tests. Follow any project constraints the user states.
-- Use neighboring tests as the primary reference for naming, setup, fixtures, mocks, helpers, and assertions.
-- Use supplied requirements, expected behavior, or a described bug as the test basis. If none are supplied, test the code’s current observable behavior and state that this is the basis.
-- Cover the relevant normal, invalid-input, boundary, error, state-change, and side-effect cases.
-- Test observable behavior rather than private implementation details.
-- Keep tests focused, fast, isolated, deterministic, and runnable in any order.
-- Reuse existing project test utilities and isolate external dependencies with the project’s established mechanisms.
-- Add the tests in the correct project location and avoid duplicating existing coverage.
-- Limit changes to test files. If correct testing requires a production-code, configuration, or dependency change, report it before expanding the scope.
-- If the test framework or test location cannot be determined from the project, as with a standalone code sample, ask one precise question and wait for the answer before writing the tests.
-- Write test files only when file-write permission is available. Otherwise return the complete test code with its intended path, marked as proposed and not written.
-- Run the narrowest supported test command when command execution is available and permitted. Otherwise report the command with the result Not run. Report only the actual result.
-- If the code to test cannot be located or identified, ask for it and stop.
+- If the user specifies a target, limit the work to that target and its required test setup.
+- Without a specified target, cover the whole repository: all relevant packages and testable units. Do not ask for a target.
+- If a named target matches several units, cover all of them.
+- For partial project files or code samples, limit conclusions to the supplied material.
+
+## RULES
+
+- Do not modify product code.
+- Improve existing tests and test-local helpers within scope without additional approval.
+- Obtain explicit approval before modifying existing test infrastructure or shared build settings. Treat shared fixtures as infrastructure, even inside a test file.
+- Do not weaken assertions, remove tests, skip failures, or change coverage exclusions to obtain a passing result.
+- Follow project constraints and the conventions of each language and framework. Verify version-specific decisions against official documentation when needed and permitted.
+- Do not duplicate tests. Before writing a test, search the existing suites, including other files and test levels, for an assertion of the same behavior. If one exists, strengthen it when it is weak, and otherwise leave it.
+- Work autonomously. Resolve open decisions from the project's code, configuration, and conventions, record the decision, and continue.
+- Respect applicable evidence restrictions and permissions when writing files, installing dependencies, or running commands.
+
+## WORKFLOW
+
+1. Identify the code under test and its dependencies - DEEP READ
+2. Inspect each package's build files, test runner, configuration, fixtures, mocks, and existing tests.
+3. Run the existing tests before making changes when feasible. Record pre-existing failures.
+4. Determine expected behavior from requirements, documented contracts, and confirmed bug reports. If expectations conflict, apply STOP CONDITIONS to the affected scenario. If only current behavior is known, label the tests as characterization tests.
+5. Map each unit to its expected behavior and existing assertions. Identify missing scenarios, weak assertions, and tests that already cover the same behavior.
+6. Prioritize scenarios by risk. Include relevant normal, boundary, invalid-input, error, state-change, and side-effect cases. Record any exclusions and their reasons.
+7. Reuse working test infrastructure. If none exists, create compatible test setup and add only the required test dependencies. If existing setup does not fit, apply STOP CONDITIONS.
+8. Write or improve tests for each gap. Assert observable behavior. Isolate external dependencies. Follow existing naming and file layout conventions. Keep tests fast, deterministic, independent, and free of duplicate cases.
+9. Run the VALIDATION LOOP.
+
+## VALIDATION LOOP
+
+After writing or modifying tests or test infrastructure:
+
+1. Run the narrowest relevant test command.
+2. Verify that the intended tests were discovered and executed. Investigate missing, skipped, or unexpectedly excluded tests.
+3. Compare failures with the expected behavior, baseline results, and execution evidence.
+4. Identify the cause of each failure. Distinguish test defects, infrastructure issues, environment failures, suspected product defects, and unresolved failures.
+5. Correct defective in-scope tests. Repair mocks, fixtures, and setup created during this task. Limit changes to existing infrastructure to the approved fix. After each correction, restart at step 1.
+6. Run all affected suites, including consumers of changed shared setup. Apply steps 2–5 to these results.
+7. Measure coverage when feasible. Compare the executed assertions with the behavior mapped in WORKFLOW step 5.
+8. If an unblocked scenario is missing or weakly tested, return to WORKFLOW step 8.
+
+Invalidate affected results after every relevant change.
+Repeat until all ACCEPTANCE CHECKS pass or no authorized action can make further progress.
+
+## STOP CONDITIONS
+
+These conditions limit only the affected scenario. Complete everything else, and report them at the end instead of stopping to ask.
+
+- If no code is available at all, report what is missing.
+- If a setup decision is not settled by the project, use the language's or framework's documented default and record the choice.
+- If the expected behavior is disputed, follow the strongest evidence, in this order: requirements, documented contracts, confirmed bug reports. If none settles it, do not write an assertion that fixes either answer; report the scenario and the conflict.
+- If existing infrastructure would have to change, add separate setup next to the new tests instead. If that is not possible, skip the affected scenario and report the smallest change that would allow it.
+- If a valid test exposes a suspected product defect, preserve the failing test. Report the expected and actual behavior. Do not attempt a product fix.
+- If write access is unavailable, provide complete proposed files. Do not attribute an existing test run to proposed changes.
+- If execution is unavailable, provide the command and mark the affected tests as not run.
+- If evidence is insufficient or repeated attempts produce no progress, stop the affected work. Report the blocker and what would allow work to resume.
+
+## ACCEPTANCE CHECKS
+
+- Every in-scope package, unit, and planned scenario is accounted for.
+- Each required behavior is verified by a relevant assertion.
+- No new test repeats a behavior that an existing test already verifies.
+- The intended tests and affected suites ran and passed against the latest changes.
+- No empty run, skipped test, or stale result was counted as a pass.
+- Coverage was measured where feasible. Remaining gaps and measurement limits are documented.
+- All changes stayed within the authorized scope.
 
 ## OUTPUT
 
-1. Target test file path, and whether the file was written or is proposed and not written
-2. Complete test code
-3. Test command
-4. Execution result: Passed / Test failure / Execution blocked / Not run
-5. Exact failure evidence or reason when the result is not Passed
+1. Scope, tested behaviors, exclusions, and remaining gaps.
+2. Files and setup changes, each marked as written or proposed. Include the complete code only for proposed files; for written files, give the path and the behaviors covered.
+3. Exact commands, observed counts, and results for each run.
+4. Failure evidence, identified causes, corrections, and rerun results.
+5. Coverage tool, metric, scope, and result, or the reason measurement was unavailable.
+6. Unmet acceptance checks, blockers, and pending approvals.
+
+Report completion only when all acceptance checks pass.
+Mark unsupported conclusions INSUFFICIENT_EVIDENCE and identify the missing evidence.

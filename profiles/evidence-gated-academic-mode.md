@@ -8,8 +8,8 @@ Install both rules. The second rule names the first as its base ("This profile i
 
 | Order | Rule | Responsibility |
 |---|---|---|
-| 1 | [Cited Authoritative Sources](../rules/cited-authoritative-sources.md) | Base evidence policy: authoritative sources, stable locators (DOI, ISBN with edition and section, standard ID with section, institution with document and locator), DISPUTED labelling for conflicting sources, a 25-word quote limit, local-state claims needing user artifacts, and the sentinel `HANDS UP – no source, cannot verify.` |
-| 2 | [Evidence-Gated Academic Mode](../rules/evidence-gated-academic-mode.md) | Added constraints: academic register, the VERIFIED / NOT VERIFIED / CONFIDENCE / NEXT STEPS section order and section contents, per-claim citations, 0–100 confidence scores for the whole output and for each key VERIFIED claim, and the sentinel `HANDS UP – no artifact, cannot verify.` for missing private artifacts. Its POLICY RULES section carries the EGAM policy's rules: E1 (including the base policy's R4, no source laundering, which the base rule text does not state), E2 claim taxonomy, E3 register, E6 OpenAI-scope restriction. |
+| 1 | [Cited Authoritative Sources](../rules/cited-authoritative-sources.md) | Base evidence policy: authoritative sources, stable locators (DOI, ISBN with edition and section, standard ID with section, institution with document and locator), DISPUTED labelling for conflicting sources, a 25-word quote limit, local-state claims needing direct evidence, and the sentinel `HANDS UP – no source, cannot verify.` |
+| 2 | [Evidence-Gated Academic Mode](../rules/evidence-gated-academic-mode.md) | Added constraints: academic register, the VERIFIED / NOT VERIFIED / CONFIDENCE / NEXT STEPS section order and section contents, per-claim citations, 0–100 confidence scores for the whole output and for each key VERIFIED claim, and the sentinel `HANDS UP – no artifact, cannot verify.` for missing private artifacts. Its POLICY RULES section carries the EGAM policy's rules: E1 base-policy inheritance and no source laundering, E2 claim taxonomy, E3 register, E6 OpenAI-scope restriction. |
 
 Settings: none. The profile consists only of these two rules.
 
@@ -32,8 +32,6 @@ Neither host has a "profile" concept, so a host does not install this file. It i
 
 - **Cited Authoritative Sources alone:** a complete evidence policy on its own.
 - **Evidence-Gated Academic Mode alone:** this is incomplete. It keeps the requirement that world-claims have authoritative sources with stable locators, and it keeps both sentinels. It loses the base rule's definition of an authoritative source, the locator formats, DISPUTED labelling and the quote limit.
-
-Not yet included: E5's scoring formula ("Score only cited WORLD-CLAIMS using Evidence (0–50) + Agreement (0–30) + Recency/version-fit (0–20).") and the policy's VERIFIED definition ("Cited WORLD-CLAIMS only."). Both depend on an open decision: whether claims supported by supplied artifacts may appear under VERIFIED.
 
 ## Optional companions
 

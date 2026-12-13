@@ -1,0 +1,65 @@
+name: Bug report
+description: Report a skill, rule, prompt template, profile, script or installation step that does not work as documented.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not include credentials, private information or unpublished vulnerability details.
+        Report a suspected vulnerability privately, as described in the [security policy](https://github.com/Tamarper63/andy-agent-skills/blob/main/SECURITY.md).
+  - type: input
+    id: resource
+    attributes:
+      label: Affected resource
+      description: The skill, rule, prompt template, profile, file or feature.
+      placeholder: skills/reviewing-website-seo
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release tag, plugin version or commit you used.
+      placeholder: v0.2.0
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      options:
+        - gh skill install
+        - Plugin in Claude Code
+        - Plugin in Codex
+        - ZIP archive from a release
+        - Manual copy
+        - Rule install command
+        - Not installed (prompt template or reading the files)
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Agent host and version, operating system, and the version of any other tool involved.
+      placeholder: Claude Code 2.1.334, macOS 15
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands, prompts or actions, in order. Remove private data from any output you paste.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead, including error messages.
+    validations:
+      required: true

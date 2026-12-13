@@ -1,10 +1,9 @@
 ---
 name: reviewing-test-coverage
-description: Audits existing tests against the features, behavior, requirements, or implementation they should cover - classifying coverage per feature as Covered, Weakly covered, Not covered, or Not assessable, and reporting weak assertions, fixture, mock, and setup problems, and missing scenarios as coverage gaps. Use when the question is whether existing tests adequately cover specified behavior. Does not write tests, analyze broader regression risk, or produce a remediation plan.
-compatibility: Needs read access to the tests and to the behavior, requirements, or implementation they should cover (repository or pasted excerpts). Running tests or coverage tools is optional, requires command-execution permission, and is done only when the user asks. Does not modify files.
+description: Use when asked whether existing tests adequately cover specified features, requirements, or code, including weak assertions and missing scenarios. Does not write tests or assess regression risk.
 metadata:
   author: Andy Agent Lab
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Review Test Coverage
@@ -31,11 +30,11 @@ Do not generate tests or produce a remediation plan.
 
 ## LOCATE THE EVIDENCE
 
-- Review the features, behavior, requirements, or implementation areas the user names or points to. When they are in the workspace, locate the implementation and the tests that exercise it: test directories, files that follow the project's test naming, and tests that import or call the implementation. If several areas fit the request, ask which one.
+- Review the features, behavior, requirements, or implementation areas the user names or points to. When they are in the workspace, locate the implementation and the tests that exercise it: test directories, files that follow the project's test naming, and tests that import or call the implementation. If several areas fit the request, review each of them. Without a named area, review the whole test suite against the code it belongs to.
 - Use requirements, specifications, or acceptance criteria the user supplies or points to as the test basis. Without them, derive the expected behavior from the implementation and its documentation, and state that basis in A.
 - Use coverage output, logs, or execution results when they are supplied or present in the workspace. Run tests or coverage tools only when the user asks and command execution is permitted; report the actual command and result.
 - When no matching test is found after searching the relevant test locations, classify the item Not covered and name the locations searched.
-- If the area to review cannot be identified, or neither requirements nor implementation for it can be found, ask for the specific material and stop.
+- If neither requirements nor implementation can be found after searching, state the specific missing material and stop.
 
 ## EVIDENCE RULES
 
