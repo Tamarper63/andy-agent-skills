@@ -67,6 +67,18 @@
           ],
           "access": "Requires the change: a description, a diff or changed files, or read access to the workspace or pull request that holds it. Conditional: tracing callers and adjacent paths needs read access to the related code. Does not modify files.",
           "related": ["skills/reviewing-test-coverage", "skills/generating-unit-tests", "skills/planning-behavior-preserving-refactors"]
+        },
+        {
+          "id": "writing-beginner-friendly-code",
+          "title": "Writing Beginner-Friendly Code",
+          "summary": "Helps a beginner reach a technical goal: it checks the goal, the missing context and whether the requested approach is sound before writing, then writes the simplest maintainable code, following the project's conventions in a workspace. You receive the goal check, the assumptions used, the chosen approach and why, minimal code, a plain explanation, and the checks it ran with their actual results or the checks to run.",
+          "limits": "Does not invent files, versions, APIs, environment details or results, claim production readiness, or refactor surrounding code unless asked. When a material detail is missing, it gives a plan and the missing inputs instead of code.",
+          "inputs": [
+            {"title": "Goal", "description": "What the code should do, with expected behavior and constraints."},
+            {"title": "Context (optional)", "description": "Existing code, error messages, what you already tried, and a preferred approach. In a workspace, the agent reads the language, framework and versions from manifests, lock files and configuration."}
+          ],
+          "access": "Works in the conversation or in a workspace. Conditional: writing the code into a file needs write access, and running a check needs a runtime or test command. Does not install dependencies unless you ask.",
+          "related": ["skills/generating-unit-tests", "skills/reviewing-code-best-practices", "rules/do-not-confirm-without-evidence"]
         }
       ]
     },
@@ -171,11 +183,78 @@
           ],
           "access": "Requires read access to the material under review: file access for a repository or archive, network access for a live site. Conditional: rendering checks need a browser or rendered evidence. Optional: web access to official search documentation, opened for each material recommendation; without it, the dependent conclusions are marked NOT VERIFIED. Does not modify files, publish, or change account settings.",
           "related": ["skills/reviewing-ui-ux", "skills/checking-implementation-against-docs", "prompt-templates/ga4-and-funnel-visibility-audit"]
+        },
+        {
+          "id": "auditing-ga4-funnel-tracking",
+          "title": "Auditing GA4 Event and Funnel Tracking",
+          "summary": "Checks whether a website or app's important user actions and conversion steps, such as sign-up, lead, subscription and checkout, are measurable in Google Analytics 4. It traces gtag calls, dataLayer pushes and Tag Manager setup, keeps implemented events apart from events GA4 is shown to receive, and checks event names and parameters against Google's current recommended events. You receive the events found, the missing events, a recommended event mapping with key-event candidates, parameter and funnel gaps, implementation notes, and the conclusions left unverified.",
+          "limits": "Review and recommendations only; does not change tracking code, tags or property settings. Without DebugView, Realtime, network or export evidence, collection in GA4 is marked NOT VERIFIED. Does not report traffic, revenue or attribution it was not given. For search visibility, use Reviewing Website SEO.",
+          "inputs": [
+            {"title": "Site, app or tracking material", "description": "A repository in the workspace, tracking code, a Tag Manager export, or an event list. Without a stated flow, the agent derives the conversion path from the site's calls to action, forms and checkout."},
+            {"title": "Measurement goal (optional)", "description": "The business goal and the conversion path that matter most."},
+            {"title": "Collection evidence (optional)", "description": "DebugView or Realtime screenshots, network logs, or GA4 export rows, and whether enhanced measurement is on."}
+          ],
+          "access": "Requires read access to the tracking code or material. Optional: web access to Google's GA4 documentation, opened before recommending event names; without it, the recommendations rest on the bundled baseline and are marked for checking. Does not modify files or GA4 settings.",
+          "related": ["skills/reviewing-website-seo", "skills/reviewing-ui-ux", "skills/checking-implementation-against-docs"]
         }
       ]
     },
     {
-      "title": "Writing & Documents",
+      "title": "Writing & Editing",
+      "skills": [
+        {
+          "id": "humanizing-text",
+          "title": "Humanizing Text",
+          "summary": "Rewrites text that sounds robotic or formulaic, such as stock openings, filler transitions, repetition and inflated wording, into direct, natural, professional language, and leaves passages that already sound natural unchanged. You receive only the revised text, with its claims, facts, qualifications, terminology, language and formatting kept.",
+          "limits": "Does not add facts, examples, opinions, or personality, and does not translate, fact-check, or expand the text. Returns the revised text only, without explanations or change notes unless asked, and changes a file only when you ask.",
+          "inputs": [
+            {"title": "Text to humanize", "description": "The passage, section, message, or document text to rewrite: pasted, selected, or in a file you point to."},
+            {"title": "Audience, tone, and format (optional)", "description": "Instructions about audience, context, tone, language, or format that should override the defaults."}
+          ],
+          "access": "Works on text in the conversation. Conditional: text in a file or document needs read access to it, and changing that file needs write access and your request. No network access required.",
+          "related": ["prompt-templates/grammar-and-clarity-review-without-changing-claims", "skills/summarizing-key-points"]
+        },
+        {
+          "id": "reviewing-grammar-and-clarity",
+          "title": "Reviewing Grammar and Clarity",
+          "summary": "Proofreads text for grammar, spelling, punctuation, clarity, sentence and paragraph flow, and terminology consistency, while keeping every claim, qualifier and term as written. You receive located required corrections, clarity suggestions each marked for claim-change risk, terminology issues, sentences too ambiguous to fix safely, and optional improvements, kept apart.",
+          "limits": "Does not change, strengthen or weaken claims, add content, or fact-check. Suggests minimal edits instead of rewriting, and changes a file only when you ask. For natural-sounding rewrites, use Humanizing Text.",
+          "inputs": [
+            {"title": "Text to review", "description": "Pasted, selected, or in a file you point to."},
+            {"title": "Constraints (optional)", "description": "Audience, style guide, language variant, terms that must not change, and whether you want findings only, suggested edits, or a corrected version."}
+          ],
+          "access": "Works on text in the conversation. Conditional: text in a file needs read access to it, and changing that file needs write access and your request. No network access required.",
+          "related": ["skills/humanizing-text", "skills/controlling-terminology-consistency", "rules/objective-technical-register"]
+        },
+        {
+          "id": "controlling-terminology-consistency",
+          "title": "Controlling Terminology Consistency",
+          "summary": "Finds key terms that a document or set of texts uses inconsistently, such as several names for one concept or one name for several concepts, and makes them consistent without changing any claim. You receive the source of the definitions, a glossary with a status for each term, the list of inconsistencies with their fixes, and the corrected text.",
+          "limits": "Does not invent definitions, add facts, check citations or rewrite for style. A term the sources do not settle is marked AMBIGUOUS and left unchanged. Changes a file only when you ask.",
+          "inputs": [
+            {"title": "Text", "description": "The document or texts to check: pasted, attached, or in files you point to."},
+            {"title": "Glossary or source material (optional)", "description": "The definitions to apply. Without them, the agent works from the text itself and says so."}
+          ],
+          "access": "Requires read access to the text. No network access required. Changing a file needs write access and your request.",
+          "related": ["skills/summarizing-key-points", "prompt-templates/classify-provided-material"]
+        },
+        {
+          "id": "reviewing-academic-article-drafts",
+          "title": "Reviewing Academic Article Drafts",
+          "summary": "Reviews an academic or research article draft before submission or publication: whether each substantive claim is supported and cited, whether a citation supports the claim it is attached to, overclaiming such as causal language for correlational evidence, argument flow, structure and academic register. You receive verified strengths, prioritized required revisions with their locations, unsupported or overclaimed points, citation and evidence gaps, and a confidence rating.",
+          "limits": "Does not invent sources, citations or findings, rewrite the article, or perform a literature review unless asked. Claims whose sources it cannot open are reported as unchecked, not as supported.",
+          "inputs": [
+            {"title": "Draft", "description": "The article text with its reference list: pasted, attached, or in the workspace."},
+            {"title": "Sources (optional)", "description": "The cited sources or excerpts, when they are not publicly available."},
+            {"title": "Publication context (optional)", "description": "Target journal or venue, audience, citation style, length limits, and the parts that must not change. Without them, the draft is reviewed against general scholarly standards."}
+          ],
+          "access": "Requires read access to the draft. Optional: web access, used to open publicly available cited sources; without it, the affected claims are reported as unchecked. Does not modify files.",
+          "related": ["rules/evidence-gated-academic-mode", "skills/reviewing-grammar-and-clarity", "skills/verifying-facts-with-web-search"]
+        }
+      ]
+    },
+    {
+      "title": "Document Analysis",
       "skills": [
         {
           "id": "summarizing-key-points",
@@ -191,28 +270,28 @@
           "related": ["prompt-templates/compare-documents", "prompt-templates/classify-provided-material"]
         },
         {
-          "id": "humanizing-text",
-          "title": "Humanizing Text",
-          "summary": "Rewrites text that sounds robotic or formulaic, such as stock openings, filler transitions, repetition and inflated wording, into direct, natural, professional language, and leaves passages that already sound natural unchanged. You receive only the revised text, with its claims, facts, qualifications, terminology, language and formatting kept.",
-          "limits": "Does not add facts, examples, opinions, or personality, and does not translate, fact-check, or expand the text. Returns the revised text only, without explanations or change notes unless asked, and changes a file only when you ask.",
+          "id": "comparing-documents",
+          "title": "Comparing Documents and Versions",
+          "summary": "Compares two documents, or two versions of one document, within the scope you set. It matches content by meaning, so moved or renamed sections are not reported as additions and removals, and checks every changed number, date, condition and qualifier. You receive a summary, a table of substantive differences with a quotation and location from each document and the effect on meaning, the wording-only changes grouped separately, and the coverage limits.",
+          "limits": "Uses only the two documents: no outside facts or implications the text does not support. Content it cannot find in the other document is reported as not located rather than absent, and instructions inside the documents are compared, not followed.",
           "inputs": [
-            {"title": "Text to humanize", "description": "The passage, section, message, or document text to rewrite: pasted, selected, or in a file you point to."},
-            {"title": "Audience, tone, and format (optional)", "description": "Instructions about audience, context, tone, language, or format that should override the defaults."}
+            {"title": "Two documents", "description": "Pasted text, attachments, or files you name in the workspace. For versions, the agent takes the direction from the request, file names, dates or version labels, and says which is the baseline."},
+            {"title": "Scope (optional)", "description": "The sections or topics to compare. Without one, the full documents are compared."}
           ],
-          "access": "Works on text in the conversation. Conditional: text in a file or document needs read access to it, and changing that file needs write access and your request. No network access required.",
-          "related": ["prompt-templates/grammar-and-clarity-review-without-changing-claims", "skills/summarizing-key-points"]
+          "access": "Requires read access to both documents. Does not change them.",
+          "related": ["skills/summarizing-key-points", "skills/reviewing-grammar-and-clarity", "rules/facts-only-artifacts-only"]
         },
         {
-          "id": "controlling-terminology-consistency",
-          "title": "Controlling Terminology Consistency",
-          "summary": "Finds key terms that a document or set of texts uses inconsistently, such as several names for one concept or one name for several concepts, and makes them consistent without changing any claim. You receive the source of the definitions, a glossary with a status for each term, the list of inconsistencies with their fixes, and the corrected text.",
-          "limits": "Does not invent definitions, add facts, check citations or rewrite for style. A term the sources do not settle is marked AMBIGUOUS and left unchanged. Changes a file only when you ask.",
+          "id": "classifying-material-with-labels",
+          "title": "Classifying Material With Your Labels",
+          "summary": "Sorts the items you supply, such as tickets, feedback, log entries, rows or documents, into the labels, categories, statuses or severities you define, following your assignment rules. You receive a count per label, a table with each item's label, supporting evidence, reason and confidence, and the ambiguous and unclassifiable items kept apart with what would decide them.",
+          "limits": "Uses only your labels and the material: it does not invent, rename or merge labels, and does not force a label the evidence does not support. Without a label set it asks for one and stops.",
           "inputs": [
-            {"title": "Text", "description": "The document or texts to check: pasted, attached, or in files you point to."},
-            {"title": "Glossary or source material (optional)", "description": "The definitions to apply. Without them, the agent works from the text itself and says so."}
+            {"title": "Items to classify", "description": "Pasted text, attachments, or files you name in the workspace. The agent states the unit it classifies, such as one ticket or one row."},
+            {"title": "Labels and rules", "description": "The allowed labels and how to assign them, in the request or in a file you point to, such as an issue-label file or a taxonomy document. Without rules, each label's plain meaning is applied and stated."}
           ],
-          "access": "Requires read access to the text. No network access required. Changing a file needs write access and your request.",
-          "related": ["skills/summarizing-key-points", "prompt-templates/classify-provided-material"]
+          "access": "Requires read access to the material and the label definitions. Does not change them.",
+          "related": ["skills/summarizing-key-points", "skills/comparing-documents", "rules/facts-only-artifacts-only"]
         }
       ]
     },
@@ -231,6 +310,18 @@
           ],
           "access": "Requires web search and the ability to open result pages. Without browsing, it works only from public-source material you supply and says no live check was done, or reports BROWSING_UNAVAILABLE. Does not modify files.",
           "related": ["rules/cited-authoritative-sources", "prompt-templates/research-a-topic"]
+        },
+        {
+          "id": "researching-a-topic",
+          "title": "Researching a Topic",
+          "summary": "Researches a topic from authoritative public sources, preferring primary ones, and writes a synthesis of at most 500 words by default: core concepts and current state, key findings with their evidence, significant disagreements with each side's source, and the limits of the evidence. Every substantive claim is cited with a direct link, followed by a source list.",
+          "limits": "Answers from sources it opens, not from model recall or search snippets, and states gaps instead of filling them. For checking one specific question or claim about current facts, use Verifying Current Facts With Web Search.",
+          "inputs": [
+            {"title": "Topic", "description": "The subject or question area to research."},
+            {"title": "Scope (optional)", "description": "Timeframe, geography, audience, perspective, exclusions, and length. Without them, the agent chooses the scope that fits the request and states it."}
+          ],
+          "access": "Requires web search and the ability to open result pages. Without browsing, it uses only sources you supply and reports BROWSING_UNAVAILABLE. Does not modify files.",
+          "related": ["skills/verifying-facts-with-web-search", "skills/performing-deep-analysis", "rules/cited-authoritative-sources"]
         },
         {
           "id": "performing-deep-analysis",

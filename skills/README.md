@@ -107,6 +107,19 @@ Use when assessing what an in-progress or described code, API, schema, configura
 - **Access:** Requires the change: a description, a diff or changed files, or read access to the workspace or pull request that holds it. Conditional: tracing callers and adjacent paths needs read access to the related code. Does not modify files.
 - **Related:** [Reviewing Test Coverage](reviewing-test-coverage/SKILL.md), [Generating Unit Tests](generating-unit-tests/SKILL.md), [Planning Behavior-Preserving Refactors](planning-behavior-preserving-refactors/SKILL.md)
 
+### [Writing Beginner-Friendly Code](writing-beginner-friendly-code/SKILL.md)
+
+Helps a beginner reach a technical goal: it checks the goal, the missing context and whether the requested approach is sound before writing, then writes the simplest maintainable code, following the project's conventions in a workspace. You receive the goal check, the assumptions used, the chosen approach and why, minimal code, a plain explanation, and the checks it ran with their actual results or the checks to run.
+
+Use when a beginner asks for code and needs the goal, missing context, and requested approach checked first, then minimal readable code with a plain explanation. Not for code reviews.
+
+- **Limits:** Does not invent files, versions, APIs, environment details or results, claim production readiness, or refactor surrounding code unless asked. When a material detail is missing, it gives a plan and the missing inputs instead of code.
+- **Inputs:**
+  - Goal: What the code should do, with expected behavior and constraints.
+  - Context (optional): Existing code, error messages, what you already tried, and a preferred approach. In a workspace, the agent reads the language, framework and versions from manifests, lock files and configuration.
+- **Access:** Works in the conversation or in a workspace. Conditional: writing the code into a file needs write access, and running a check needs a runtime or test command. Does not install dependencies unless you ask.
+- **Related:** [Generating Unit Tests](generating-unit-tests/SKILL.md), [Reviewing Code Against Language and Framework Best Practices](reviewing-code-best-practices/SKILL.md), [Do Not Confirm Without Evidence](../rules/do-not-confirm-without-evidence.md)
+
 ## Testing
 
 ### [Generating Unit Tests](generating-unit-tests/SKILL.md)
@@ -211,7 +224,76 @@ Use when reviewing a website's technical or on-page SEO, before publication or a
 - **Access:** Requires read access to the material under review: file access for a repository or archive, network access for a live site. Conditional: rendering checks need a browser or rendered evidence. Optional: web access to official search documentation, opened for each material recommendation; without it, the dependent conclusions are marked NOT VERIFIED. Does not modify files, publish, or change account settings.
 - **Related:** [Reviewing UI/UX](reviewing-ui-ux/SKILL.md), [Checking Implementation Against Official Documentation](checking-implementation-against-docs/SKILL.md), [Audit GA4 Event and Funnel Tracking](../prompt-templates/ga4-and-funnel-visibility-audit.md)
 
-## Writing & Documents
+### [Auditing GA4 Event and Funnel Tracking](auditing-ga4-funnel-tracking/SKILL.md)
+
+Checks whether a website or app's important user actions and conversion steps, such as sign-up, lead, subscription and checkout, are measurable in Google Analytics 4. It traces gtag calls, dataLayer pushes and Tag Manager setup, keeps implemented events apart from events GA4 is shown to receive, and checks event names and parameters against Google's current recommended events. You receive the events found, the missing events, a recommended event mapping with key-event candidates, parameter and funnel gaps, implementation notes, and the conclusions left unverified.
+
+Use when checking whether a site or app's key user actions and conversion funnel are measurable in GA4, from tracking code, GTM, event lists, or GA4 evidence. Not for SEO reviews.
+
+- **Limits:** Review and recommendations only; does not change tracking code, tags or property settings. Without DebugView, Realtime, network or export evidence, collection in GA4 is marked NOT VERIFIED. Does not report traffic, revenue or attribution it was not given. For search visibility, use Reviewing Website SEO.
+- **Inputs:**
+  - Site, app or tracking material: A repository in the workspace, tracking code, a Tag Manager export, or an event list. Without a stated flow, the agent derives the conversion path from the site's calls to action, forms and checkout.
+  - Measurement goal (optional): The business goal and the conversion path that matter most.
+  - Collection evidence (optional): DebugView or Realtime screenshots, network logs, or GA4 export rows, and whether enhanced measurement is on.
+- **Access:** Requires read access to the tracking code or material. Optional: web access to Google's GA4 documentation, opened before recommending event names; without it, the recommendations rest on the bundled baseline and are marked for checking. Does not modify files or GA4 settings.
+- **Related:** [Reviewing Website SEO](reviewing-website-seo/SKILL.md), [Reviewing UI/UX](reviewing-ui-ux/SKILL.md), [Checking Implementation Against Official Documentation](checking-implementation-against-docs/SKILL.md)
+
+## Writing & Editing
+
+### [Humanizing Text](humanizing-text/SKILL.md)
+
+Rewrites text that sounds robotic or formulaic, such as stock openings, filler transitions, repetition and inflated wording, into direct, natural, professional language, and leaves passages that already sound natural unchanged. You receive only the revised text, with its claims, facts, qualifications, terminology, language and formatting kept.
+
+Use when text sounds robotic, formulaic, artificial, or overly formal and should read naturally, or the user asks to humanize it, while preserving its meaning, tone, and the author's voice.
+
+- **Limits:** Does not add facts, examples, opinions, or personality, and does not translate, fact-check, or expand the text. Returns the revised text only, without explanations or change notes unless asked, and changes a file only when you ask.
+- **Inputs:**
+  - Text to humanize: The passage, section, message, or document text to rewrite: pasted, selected, or in a file you point to.
+  - Audience, tone, and format (optional): Instructions about audience, context, tone, language, or format that should override the defaults.
+- **Access:** Works on text in the conversation. Conditional: text in a file or document needs read access to it, and changing that file needs write access and your request. No network access required.
+- **Related:** [Review Grammar and Clarity](../prompt-templates/grammar-and-clarity-review-without-changing-claims.md), [Summarizing Key Points](summarizing-key-points/SKILL.md)
+
+### [Reviewing Grammar and Clarity](reviewing-grammar-and-clarity/SKILL.md)
+
+Proofreads text for grammar, spelling, punctuation, clarity, sentence and paragraph flow, and terminology consistency, while keeping every claim, qualifier and term as written. You receive located required corrections, clarity suggestions each marked for claim-change risk, terminology issues, sentences too ambiguous to fix safely, and optional improvements, kept apart.
+
+Use when proofreading or reviewing text for grammar, spelling, punctuation, clarity, flow, and terminology, with located corrections that keep every claim unchanged. Not for rewrites.
+
+- **Limits:** Does not change, strengthen or weaken claims, add content, or fact-check. Suggests minimal edits instead of rewriting, and changes a file only when you ask. For natural-sounding rewrites, use Humanizing Text.
+- **Inputs:**
+  - Text to review: Pasted, selected, or in a file you point to.
+  - Constraints (optional): Audience, style guide, language variant, terms that must not change, and whether you want findings only, suggested edits, or a corrected version.
+- **Access:** Works on text in the conversation. Conditional: text in a file needs read access to it, and changing that file needs write access and your request. No network access required.
+- **Related:** [Humanizing Text](humanizing-text/SKILL.md), [Controlling Terminology Consistency](controlling-terminology-consistency/SKILL.md), [Objective Technical Register](../rules/objective-technical-register.md)
+
+### [Controlling Terminology Consistency](controlling-terminology-consistency/SKILL.md)
+
+Finds key terms that a document or set of texts uses inconsistently, such as several names for one concept or one name for several concepts, and makes them consistent without changing any claim. You receive the source of the definitions, a glossary with a status for each term, the list of inconsistencies with their fixes, and the corrected text.
+
+Use when key terms in a document or set of texts must be used consistently, with a glossary, a list of inconsistencies, and a corrected text whose claims keep their meaning.
+
+- **Limits:** Does not invent definitions, add facts, check citations or rewrite for style. A term the sources do not settle is marked AMBIGUOUS and left unchanged. Changes a file only when you ask.
+- **Inputs:**
+  - Text: The document or texts to check: pasted, attached, or in files you point to.
+  - Glossary or source material (optional): The definitions to apply. Without them, the agent works from the text itself and says so.
+- **Access:** Requires read access to the text. No network access required. Changing a file needs write access and your request.
+- **Related:** [Summarizing Key Points](summarizing-key-points/SKILL.md), [Classify Material With Your Labels](../prompt-templates/classify-provided-material.md)
+
+### [Reviewing Academic Article Drafts](reviewing-academic-article-drafts/SKILL.md)
+
+Reviews an academic or research article draft before submission or publication: whether each substantive claim is supported and cited, whether a citation supports the claim it is attached to, overclaiming such as causal language for correlational evidence, argument flow, structure and academic register. You receive verified strengths, prioritized required revisions with their locations, unsupported or overclaimed points, citation and evidence gaps, and a confidence rating.
+
+Use when reviewing an academic or research article draft before submission or publication for claim support, citations, overclaiming, argument flow, and academic register. Not for rewrites.
+
+- **Limits:** Does not invent sources, citations or findings, rewrite the article, or perform a literature review unless asked. Claims whose sources it cannot open are reported as unchecked, not as supported.
+- **Inputs:**
+  - Draft: The article text with its reference list: pasted, attached, or in the workspace.
+  - Sources (optional): The cited sources or excerpts, when they are not publicly available.
+  - Publication context (optional): Target journal or venue, audience, citation style, length limits, and the parts that must not change. Without them, the draft is reviewed against general scholarly standards.
+- **Access:** Requires read access to the draft. Optional: web access, used to open publicly available cited sources; without it, the affected claims are reported as unchecked. Does not modify files.
+- **Related:** [Evidence-Gated Academic Mode](../rules/evidence-gated-academic-mode.md), [Reviewing Grammar and Clarity](reviewing-grammar-and-clarity/SKILL.md), [Verifying Current Facts With Web Search](verifying-facts-with-web-search/SKILL.md)
+
+## Document Analysis
 
 ### [Summarizing Key Points](summarizing-key-points/SKILL.md)
 
@@ -227,31 +309,31 @@ Use whenever asked to summarize documents, text, chats, logs, or screenshots, ev
 - **Access:** Requires read access to the material. Conditional: opening a document link needs web access to that link. Does not change the sources.
 - **Related:** [Compare Two Documents or Versions](../prompt-templates/compare-documents.md), [Classify Material With Your Labels](../prompt-templates/classify-provided-material.md)
 
-### [Humanizing Text](humanizing-text/SKILL.md)
+### [Comparing Documents and Versions](comparing-documents/SKILL.md)
 
-Rewrites text that sounds robotic or formulaic, such as stock openings, filler transitions, repetition and inflated wording, into direct, natural, professional language, and leaves passages that already sound natural unchanged. You receive only the revised text, with its claims, facts, qualifications, terminology, language and formatting kept.
+Compares two documents, or two versions of one document, within the scope you set. It matches content by meaning, so moved or renamed sections are not reported as additions and removals, and checks every changed number, date, condition and qualifier. You receive a summary, a table of substantive differences with a quotation and location from each document and the effect on meaning, the wording-only changes grouped separately, and the coverage limits.
 
-Use when text sounds robotic, formulaic, artificial, or overly formal and should read naturally, or the user asks to humanize it, while preserving its meaning, tone, and the author's voice.
+Use when comparing two documents or two versions of one document to find what changed and how meaning is affected, with quoted evidence from both. Not for summaries or proofreading.
 
-- **Limits:** Does not add facts, examples, opinions, or personality, and does not translate, fact-check, or expand the text. Returns the revised text only, without explanations or change notes unless asked, and changes a file only when you ask.
+- **Limits:** Uses only the two documents: no outside facts or implications the text does not support. Content it cannot find in the other document is reported as not located rather than absent, and instructions inside the documents are compared, not followed.
 - **Inputs:**
-  - Text to humanize: The passage, section, message, or document text to rewrite: pasted, selected, or in a file you point to.
-  - Audience, tone, and format (optional): Instructions about audience, context, tone, language, or format that should override the defaults.
-- **Access:** Works on text in the conversation. Conditional: text in a file or document needs read access to it, and changing that file needs write access and your request. No network access required.
-- **Related:** [Review Grammar and Clarity](../prompt-templates/grammar-and-clarity-review-without-changing-claims.md), [Summarizing Key Points](summarizing-key-points/SKILL.md)
+  - Two documents: Pasted text, attachments, or files you name in the workspace. For versions, the agent takes the direction from the request, file names, dates or version labels, and says which is the baseline.
+  - Scope (optional): The sections or topics to compare. Without one, the full documents are compared.
+- **Access:** Requires read access to both documents. Does not change them.
+- **Related:** [Summarizing Key Points](summarizing-key-points/SKILL.md), [Reviewing Grammar and Clarity](reviewing-grammar-and-clarity/SKILL.md), [Facts-Only: Artifacts Only](../rules/facts-only-artifacts-only.md)
 
-### [Controlling Terminology Consistency](controlling-terminology-consistency/SKILL.md)
+### [Classifying Material With Your Labels](classifying-material-with-labels/SKILL.md)
 
-Finds key terms that a document or set of texts uses inconsistently, such as several names for one concept or one name for several concepts, and makes them consistent without changing any claim. You receive the source of the definitions, a glossary with a status for each term, the list of inconsistencies with their fixes, and the corrected text.
+Sorts the items you supply, such as tickets, feedback, log entries, rows or documents, into the labels, categories, statuses or severities you define, following your assignment rules. You receive a count per label, a table with each item's label, supporting evidence, reason and confidence, and the ambiguous and unclassifiable items kept apart with what would decide them.
 
-Use when key terms in a document or set of texts must be used consistently, with a glossary, a list of inconsistencies, and a corrected text whose claims keep their meaning.
+Use when sorting or tagging supplied items such as tickets, feedback, logs, or documents into a given set of labels, categories, statuses, or severities. Not for inventing a taxonomy.
 
-- **Limits:** Does not invent definitions, add facts, check citations or rewrite for style. A term the sources do not settle is marked AMBIGUOUS and left unchanged. Changes a file only when you ask.
+- **Limits:** Uses only your labels and the material: it does not invent, rename or merge labels, and does not force a label the evidence does not support. Without a label set it asks for one and stops.
 - **Inputs:**
-  - Text: The document or texts to check: pasted, attached, or in files you point to.
-  - Glossary or source material (optional): The definitions to apply. Without them, the agent works from the text itself and says so.
-- **Access:** Requires read access to the text. No network access required. Changing a file needs write access and your request.
-- **Related:** [Summarizing Key Points](summarizing-key-points/SKILL.md), [Classify Material With Your Labels](../prompt-templates/classify-provided-material.md)
+  - Items to classify: Pasted text, attachments, or files you name in the workspace. The agent states the unit it classifies, such as one ticket or one row.
+  - Labels and rules: The allowed labels and how to assign them, in the request or in a file you point to, such as an issue-label file or a taxonomy document. Without rules, each label's plain meaning is applied and stated.
+- **Access:** Requires read access to the material and the label definitions. Does not change them.
+- **Related:** [Summarizing Key Points](summarizing-key-points/SKILL.md), [Comparing Documents and Versions](comparing-documents/SKILL.md), [Facts-Only: Artifacts Only](../rules/facts-only-artifacts-only.md)
 
 ## Research & Verification
 
@@ -268,6 +350,19 @@ Use when a question or claim depends on current public facts that may have chang
   - Source and citation requirements (optional): Sources to prefer or exclude, and how citations should appear.
 - **Access:** Requires web search and the ability to open result pages. Without browsing, it works only from public-source material you supply and says no live check was done, or reports BROWSING_UNAVAILABLE. Does not modify files.
 - **Related:** [Cited Authoritative Sources](../rules/cited-authoritative-sources.md), [Research a Topic](../prompt-templates/research-a-topic.md)
+
+### [Researching a Topic](researching-a-topic/SKILL.md)
+
+Researches a topic from authoritative public sources, preferring primary ones, and writes a synthesis of at most 500 words by default: core concepts and current state, key findings with their evidence, significant disagreements with each side's source, and the limits of the evidence. Every substantive claim is cited with a direct link, followed by a source list.
+
+Use when asked to research a topic and write a short cited synthesis of its key findings, disagreements, and evidence gaps from authoritative public sources. Not for verifying one claim.
+
+- **Limits:** Answers from sources it opens, not from model recall or search snippets, and states gaps instead of filling them. For checking one specific question or claim about current facts, use Verifying Current Facts With Web Search.
+- **Inputs:**
+  - Topic: The subject or question area to research.
+  - Scope (optional): Timeframe, geography, audience, perspective, exclusions, and length. Without them, the agent chooses the scope that fits the request and states it.
+- **Access:** Requires web search and the ability to open result pages. Without browsing, it uses only sources you supply and reports BROWSING_UNAVAILABLE. Does not modify files.
+- **Related:** [Verifying Current Facts With Web Search](verifying-facts-with-web-search/SKILL.md), [Performing Deep Analysis](performing-deep-analysis/SKILL.md), [Cited Authoritative Sources](../rules/cited-authoritative-sources.md)
 
 ### [Performing Deep Analysis](performing-deep-analysis/SKILL.md)
 

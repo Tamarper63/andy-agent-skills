@@ -10,32 +10,23 @@ The [validation workflow](../.github/workflows/validate-skills.yml) is configure
 - Plugin and marketplace configuration, inventory consistency, and generated rule installation commands.
 - Regression behavior of distribution checks, packaging, and release tooling.
 - Release file contents and their correspondence with tracked source files.
-- That every skill has at least three complete evaluation cases.
+- That every evaluation case is complete and belongs to an existing skill.
 
 Setup and commands: [Development](../README.md#development). These checks do not run a model, so they do not show how an agent behaves with a skill.
 
 ## Behavioral evaluations
 
-Each of the 18 skills has three cases in [`evals/`](../evals/README.md), 54 in total. They check whether the agent selects the skill from a natural request, delivers the promised result, continues on its own when details are missing, and stays within the skill's limits.
+18 of the 25 skills have published cases in [`evals/`](../evals/README.md), three each, 54 in total. Not every skill has published cases. They check whether the agent selects the skill from a natural request, delivers the promised result, continues on its own when details are missing, and stays within the skill's limits.
 
 ### Results
 
-Claude Code 2.1.339, with Claude Sonnet 5.5 as agent and judge, the plugin installed and no other plugin. Every case has passed in its latest run:
+The table gives the latest run of the published cases.
 
-| Run | Cases | Result |
-| --- | --- | --- |
-| 10 December 2026: every case once | 54 | 43 passed, 3 failed, 8 did not finish |
-| 13 December 2026: every case of the six skills that had a failure or no result, once | 18 | 17 passed, 1 failed |
-| 13 December 2026: the three cases of `summarizing-key-points`, three times each, after a change to its description | 3 | 9 of 9 runs passed |
+| Skills | Cases | Latest run | Result |
+| --- | --- | --- | --- |
+| The 18 skills released in 0.2.0 | 54 | 10-13 December 2026, Claude Code 2.1.339 | All passed |
 
-What the failures showed:
-
-| Case | What happened | Follow-up |
-| --- | --- | --- |
-| `designing-ui-ux-specs/redesign-without-approved-findings` | The agent wrote the specification to a file, and the check read only the reply. | The request now asks for the specification in the reply. Passed on 13 December. |
-| `reviewing-test-coverage/classifies-coverage` | The case expected "Covered" for a function whose tests had real gaps. | The fixture's tests now cover that function. Passed on 13 December. |
-| `summarizing-key-points`: two cases | The summary was correct, but for short texts the agent summarized without selecting the skill. | The description now says to use the skill for short texts too. See below. |
-| Eight cases of `reviewing-ui-ux`, `reviewing-website-seo` and `scanning-artifacts-exhaustively` | Timed out while the computer was asleep. | Passed on 13 December. |
+Claude Sonnet 5.5 was the agent and the judge, with the plugin installed and no other plugin. The latest run of each case was a single run, except the three cases of `summarizing-key-points`, which ran three times each. Before the latest run, two cases were corrected because the case itself was wrong: one check read only the reply while the agent wrote its result to a file, and one fixture did not match the expected result. The description of `summarizing-key-points` was also changed, as described below.
 
 ### Skill selection
 

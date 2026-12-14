@@ -44,11 +44,13 @@ Install each skill one way only, so that the agent does not list it twice.
 | --- | --- |
 | Review code and changes | [Code best practices](skills/reviewing-code-best-practices/SKILL.md) · [Regression risk](skills/reviewing-regression-risk/SKILL.md) · [Architecture and boundaries](skills/reviewing-architecture-boundaries/SKILL.md) · [Implementation against official documentation](skills/checking-implementation-against-docs/SKILL.md) |
 | Plan a refactor | [Behavior-preserving refactors](skills/planning-behavior-preserving-refactors/SKILL.md) |
+| Write code as a beginner | [Beginner-friendly code](skills/writing-beginner-friendly-code/SKILL.md) |
 | Test | [Generate unit tests](skills/generating-unit-tests/SKILL.md) · [Review test coverage](skills/reviewing-test-coverage/SKILL.md) |
 | Design and improve interfaces | [Review UI/UX](skills/reviewing-ui-ux/SKILL.md) · [Optimize an existing interface](skills/optimize-existing-ui-ux/SKILL.md) · [Create or redesign an interface](skills/create-or-fully-redesign-ui-ux/SKILL.md) · [Write a design specification](skills/designing-ui-ux-specs/SKILL.md) |
-| Check a website | [Website SEO](skills/reviewing-website-seo/SKILL.md) |
-| Research and verify | [Current facts with web search](skills/verifying-facts-with-web-search/SKILL.md) · [Deep analysis](skills/performing-deep-analysis/SKILL.md) · [Exhaustive scan of files](skills/scanning-artifacts-exhaustively/SKILL.md) |
-| Write and edit | [Summarize key points](skills/summarizing-key-points/SKILL.md) · [Humanize text](skills/humanizing-text/SKILL.md) · [Terminology consistency](skills/controlling-terminology-consistency/SKILL.md) |
+| Check a website | [Website SEO](skills/reviewing-website-seo/SKILL.md) · [GA4 event and funnel tracking](skills/auditing-ga4-funnel-tracking/SKILL.md) |
+| Research and verify | [Current facts with web search](skills/verifying-facts-with-web-search/SKILL.md) · [Research a topic](skills/researching-a-topic/SKILL.md) · [Deep analysis](skills/performing-deep-analysis/SKILL.md) · [Exhaustive scan of files](skills/scanning-artifacts-exhaustively/SKILL.md) |
+| Write and edit | [Humanize text](skills/humanizing-text/SKILL.md) · [Grammar and clarity](skills/reviewing-grammar-and-clarity/SKILL.md) · [Terminology consistency](skills/controlling-terminology-consistency/SKILL.md) · [Academic article drafts](skills/reviewing-academic-article-drafts/SKILL.md) |
+| Analyze documents | [Summarize key points](skills/summarizing-key-points/SKILL.md) · [Compare documents](skills/comparing-documents/SKILL.md) · [Classify with your labels](skills/classifying-material-with-labels/SKILL.md) |
 
 The skills work autonomously. When a detail is missing, the agent takes it from the project, states the choice it made and continues. It waits for you where a decision is yours, such as choosing a design direction. The [skills catalog](skills/README.md) gives the output, limits, inputs and required access of each skill.
 

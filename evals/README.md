@@ -6,7 +6,7 @@ Every run calls a model on your account and counts against your plan or API bill
 
 ## What is tested
 
-Each skill has three cases in `evals/<skill>/<case>/`:
+A skill's cases are in `evals/<skill>/<case>/`. Not every skill has published cases. A skill's cases cover these kinds:
 
 | Kind | Question |
 | --- | --- |
@@ -48,6 +48,6 @@ evals/<skill>/<case>/
 1. Run the cases of a skill before and after you change its `SKILL.md`.
 2. When a case fails, read the session before changing anything. Correct the skill when the agent did the wrong thing, and the grader when it rejected a good answer.
 3. Prefer `regex` and `tool_used` graders. Write `llm` graders as concrete PASS and FAIL conditions.
-4. Run `python -m unittest discover -s tests`: `tests/test_evals.py` checks that every skill has at least three complete cases.
+4. Run `python -m unittest discover -s tests`: `tests/test_evals.py` checks that every case is complete and belongs to an existing skill.
 
 Results so far and their limits: [Evaluation](../docs/evaluation.md).

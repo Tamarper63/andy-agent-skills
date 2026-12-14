@@ -19,12 +19,14 @@ To apply a standing rule with a template, such as [No Simulation / No Fabricatio
 
 ## Catalog
 
-| Template | Purpose |
-|---|---|
-| [Classify Material With Your Labels](classify-provided-material.md) | Classify supplied material into predefined labels without inventing new categories. |
-| [Compare Two Documents or Versions](compare-documents.md) | Separate substantive differences from wording changes and explain how meaning changed, with quoted evidence. |
-| [Audit GA4 Event and Funnel Tracking](ga4-and-funnel-visibility-audit.md) | Check whether key user actions and conversion steps are measurable through GA4 events, and map missing events. |
-| [Write Beginner-Friendly Code](generate-beginner-friendly-code-with-assumption-checks.md) | Check the goal, missing context, and assumptions before writing minimal code a beginner can follow. |
-| [Review Grammar and Clarity](grammar-and-clarity-review-without-changing-claims.md) | Improve grammar, clarity, terminology, and readability without changing claims. |
-| [Research a Topic](research-a-topic.md) | Write a cited synthesis of up to 500 words covering key findings, disagreements, and evidence gaps. |
-| [Review an Academic Article Draft](review-academic-article-draft.md) | Review claim support, citation coverage, argument flow, and overclaim risk. |
+Each template is now also available as a [skill](../skills/README.md), which the agent loads when a task matches it, with no placeholders to fill in. The templates remain available for now.
+
+| Template | Purpose | Skill |
+|---|---|---|
+| [Classify Material With Your Labels](classify-provided-material.md) | Classify supplied material into predefined labels without inventing new categories. | [`classifying-material-with-labels`](../skills/classifying-material-with-labels/SKILL.md) |
+| [Compare Two Documents or Versions](compare-documents.md) | Separate substantive differences from wording changes and explain how meaning changed, with quoted evidence. | [`comparing-documents`](../skills/comparing-documents/SKILL.md) |
+| [Audit GA4 Event and Funnel Tracking](ga4-and-funnel-visibility-audit.md) | Check whether key user actions and conversion steps are measurable through GA4 events, and map missing events. | [`auditing-ga4-funnel-tracking`](../skills/auditing-ga4-funnel-tracking/SKILL.md) |
+| [Write Beginner-Friendly Code](generate-beginner-friendly-code-with-assumption-checks.md) | Check the goal, missing context, and assumptions before writing minimal code a beginner can follow. | [`writing-beginner-friendly-code`](../skills/writing-beginner-friendly-code/SKILL.md) |
+| [Review Grammar and Clarity](grammar-and-clarity-review-without-changing-claims.md) | Improve grammar, clarity, terminology, and readability without changing claims. | [`reviewing-grammar-and-clarity`](../skills/reviewing-grammar-and-clarity/SKILL.md) |
+| [Research a Topic](research-a-topic.md) | Write a cited synthesis of up to 500 words covering key findings, disagreements, and evidence gaps. | [`researching-a-topic`](../skills/researching-a-topic/SKILL.md) |
+| [Review an Academic Article Draft](review-academic-article-draft.md) | Review claim support, citation coverage, argument flow, and overclaim risk. | [`reviewing-academic-article-drafts`](../skills/reviewing-academic-article-drafts/SKILL.md) |

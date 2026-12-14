@@ -1,12 +1,29 @@
 # Changelog
 
-## [0.2.0]
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- Seven skills that do the work of the seven prompt templates: `classifying-material-with-labels` (template `classify-provided-material`), `comparing-documents` (`compare-documents`), `auditing-ga4-funnel-tracking` (`ga4-and-funnel-visibility-audit`), `writing-beginner-friendly-code` (`generate-beginner-friendly-code-with-assumption-checks`), `reviewing-grammar-and-clarity` (`grammar-and-clarity-review-without-changing-claims`), `researching-a-topic` (`research-a-topic`) and `reviewing-academic-article-drafts` (`review-academic-article-draft`). Each template defined a procedure for a kind of task, with steps, checks and an output, which is what a skill is (see [Content Types](docs/content-types.md)). As skills they load when a task matches them, and they take their inputs from the request and the workspace instead of placeholders. `auditing-ga4-funnel-tracking` keeps its GA4 event baseline and the official sources in `references/`.
+
+### Changed
+
+- The automatic checks no longer require evaluation cases for every skill. A skill may have none, and the evaluation page reports the latest run of the published cases.
+- The skill catalog group "Writing & Documents" is now "Writing & Editing", and the summarizing, comparing and classifying skills form a new group, "Document Analysis".
+
+## [0.2.0] - 2026-12-13
 
 First public release: 18 skills, 14 rules, 7 prompt templates and the Evidence-Gated Academic Mode profile. The changes below are relative to 0.1.0, which was never published as a release.
 
 ### Added
 
-- Three skills that replace rules of the same purpose: `performing-deep-analysis` (was the rule `deep-analysis`), `scanning-artifacts-exhaustively` (`scan-all-artifacts-exhaustively`) and `controlling-terminology-consistency` (`terminology-consistency-control`). A rule loads in every session, so a fixed report format belongs in a skill, which loads only for its task.
+- Three skills that replace rules of the same purpose: `performing-deep-analysis` (was the rule `deep-analysis`), `scanning-artifacts-exhaustively` (`scan-all-artifacts-exhaustively`) and `controlling-terminology-consistency` (`terminology-consistency-control`). A rule loads in every session, so a fixed report format belongs in a skill, which loads only for its task. The three rules are removed; see Removed.
 - Behavioral evaluations in `evals/`: three cases for every skill, run with `claude plugin eval`.
 - `catalog/skills.json`, which describes each skill to people. `scripts/build_skill_catalog.py` generates the entries of `skills/README.md` from it.
 - One file per item attached to each GitHub Release: `<skill>.zip`, `<rule>.md` and `<template>.prompt.md`.
@@ -31,8 +48,12 @@ First public release: 18 skills, 14 rules, 7 prompt templates and the Evidence-G
 - Rules `evidence-gated-academic-mode` and `instruction-hierarchy-and-evidence-boundary` follow the changed evidence policies.
 - Rule install commands download the rule from the latest release instead of the `main` branch.
 - Both plugin marketplaces install the plugin from its release tag instead of the default branch.
-- Removed the `compatibility` field from every `SKILL.md`. The read-only boundary it stated for checking-implementation-against-docs, reviewing-architecture-boundaries, reviewing-code-best-practices and reviewing-regression-risk is now in their instructions, and `skills/README.md` lists the access each skill needs.
 - The `skills/README.md` entries were reviewed against each skill: they show the skill's `description` as written, and their inputs say which information the agent finds on its own.
+
+### Removed
+
+- The rules `deep-analysis`, `scan-all-artifacts-exhaustively` and `terminology-consistency-control`, replaced by the skills listed under Added.
+- The `compatibility` field of every `SKILL.md`. The read-only boundary it stated for checking-implementation-against-docs, reviewing-architecture-boundaries, reviewing-code-best-practices and reviewing-regression-risk is now in their instructions, and `skills/README.md` lists the access each skill needs.
 
 ### Fixed
 
@@ -40,9 +61,9 @@ First public release: 18 skills, 14 rules, 7 prompt templates and the Evidence-G
 - `scripts/check_distribution.py` checks the types and values of the Codex marketplace entry: `source`, `policy.installation`, `policy.authentication`, `category` and `interface`.
 - `scripts/check_distribution.py` validates `plugin.json` against the official Agent Plugins 1.0.0 schema, kept in `scripts/schemas/`. Wrong field types, such as a numeric `description`, were previously accepted. This adds `jsonschema` to `scripts/requirements.txt`.
 
-## [0.1.0]
+## 0.1.0
 
-Initial version, not published as a release.
+Initial version, not published as a release, so it has no release date or tag.
 
 ### Added
 
@@ -55,3 +76,7 @@ Initial version, not published as a release.
 - Project-level and user-level rule installation commands.
 - Skill validation and distribution checks.
 - Installation, usage, and content-type documentation.
+
+[Unreleased]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Tamarper63/andy-agent-skills/releases/tag/v0.2.0

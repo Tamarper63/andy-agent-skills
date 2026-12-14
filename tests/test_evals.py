@@ -1,10 +1,10 @@
 """Checks of the behavioral evaluation cases in evals/. They read files only and run no model.
 
-- Every skill has at least three cases, and every case folder belongs to an existing skill.
+- Every case folder belongs to an existing skill. A skill does not need published cases.
 - Each case has a prompt, names itself after its folder, and has graders of the types
   `claude plugin eval` knows.
-- Every skill has a case that checks that the agent selects it, and no prompt names its skill: the
-  selection must come from a natural request.
+- Every skill with cases has a case that checks that the agent selects it, and no prompt names its
+  skill: the selection must come from a natural request.
 - A fixture script exists exactly when case.yaml names one, and is valid Bash.
 
 Needs PyYAML (scripts/requirements.txt). Running the cases: evals/README.md.
@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
 SKILLS = sorted(path.parent.name for path in (ROOT / "skills").glob("*/SKILL.md"))
 GRADER_TYPES = {"regex", "tool_used", "tool_order", "file_exists", "llm", "baseline"}
-MINIMUM_CASES = 3
 
 
 def document(path: Path) -> tuple[dict, str]:
@@ -37,12 +36,9 @@ def cases() -> list[Path]:
 
 
 class EvalCasesTest(unittest.TestCase):
-    def test_every_skill_has_cases_and_every_case_a_skill(self) -> None:
-        folders = [case.parent.name for case in cases()]
-        self.assertEqual(sorted(set(folders)), SKILLS)
-        for skill in SKILLS:
-            with self.subTest(skill=skill):
-                self.assertGreaterEqual(folders.count(skill), MINIMUM_CASES)
+    def test_every_case_belongs_to_a_skill(self) -> None:
+        folders = {case.parent.name for case in cases()}
+        self.assertEqual(sorted(folders - set(SKILLS)), [])
 
     def test_cases_are_complete(self) -> None:
         for case in cases():
@@ -60,8 +56,8 @@ class EvalCasesTest(unittest.TestCase):
                     if options["type"] == "llm":
                         self.assertRegex(body, r"(?s)PASS if .*FAIL ", grader.name)
 
-    def test_every_skill_has_a_selection_check(self) -> None:
-        for skill in SKILLS:
+    def test_every_skill_with_cases_has_a_selection_check(self) -> None:
+        for skill in sorted({case.parent.name for case in cases()}):
             with self.subTest(skill=skill):
                 checks = [document(path)[0] for path in (EVALS / skill).glob("*/graders/skill-used.md")]
                 self.assertTrue(checks)

@@ -302,7 +302,7 @@ The release workflow checks this before it creates or changes a draft or uploads
    ```sh
    python scripts/publish_release.py check-tag vX.Y.Z
    ```
-3. Record the changes in `CHANGELOG.md`. If rules were added or renamed, run `python scripts/build_rule_install_commands.py` and add each new rule to `rules/README.md`.
+3. In `CHANGELOG.md`, move the entries under `Unreleased` to a new `## [X.Y.Z] - YYYY-MM-DD` heading with the release date, and update the comparison links at the end of the file. If rules were added or renamed, run `python scripts/build_rule_install_commands.py` and add each new rule to `rules/README.md`.
 4. Build and check the release files locally, from a checkout of that commit:
 
    ```sh
