@@ -9,7 +9,7 @@
 - Generation is deterministic, keeps the hand-written parts of the README, and one catalog edit
   changes the README entry.
 
-Needs PyYAML (scripts/requirements.txt). Uses no Git. Run: python -m unittest discover -s tests
+Needs PyYAML (the `dev` dependency group in pyproject.toml). Uses no Git. Run: python -m unittest discover -s tests
 """
 
 from __future__ import annotations

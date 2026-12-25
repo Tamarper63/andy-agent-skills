@@ -6,7 +6,7 @@
 - Repository rules and the command's report and exit status, on skills in a temporary folder.
 - Every skill of this repository passes.
 
-Needs PyYAML (scripts/requirements.txt). Uses no Git. Run: python -m unittest discover -s tests
+Needs PyYAML (the `dev` dependency group in pyproject.toml). Uses no Git. Run: python -m unittest discover -s tests
 """
 
 from __future__ import annotations
@@ -195,7 +195,7 @@ class CommandTest(SkillTest):
 
         self.assertEqual(self.validate(described("é" * 200)).returncode, 0, "characters are counted, not bytes")
         long = described("é" * 201)
-        self.assert_fails(long, "repo: `description` has 201 characters; Claude.ai accepts at most 200")
+        self.assert_fails(long, "repo: `description` has 201 characters; this repository's convention is at most 200")
         self.assertEqual(frontmatter_errors(read_frontmatter(long), "demo"), [], "the specification allows 1,024")
         self.assertNotIn("spec:", self.validate(long).stdout)
         self.assert_fails(described("x" * 1025), "spec: `description` has 1025 characters; the limit is 1024",
@@ -214,3 +214,57 @@ class CommandTest(SkillTest):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EnforcementChecksTest(SkillTest):
+    """Answer contracts, marker vocabulary and shared tool copies (scripts/validate_skills.py, part 3)."""
+
+    def errors(self, contract: dict | None, body: str = "# Demo\n", version: str = "1.0.0") -> list[str]:
+        import json
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import validate_skills
+        directory = self.skill(skill_md(f'name: demo\ndescription: Use when testing.\nmetadata:\n  version: "{version}"', body))
+        if contract is not None:
+            (directory / "scripts").mkdir()
+            (directory / "scripts" / "answer-contract.json").write_text(json.dumps(contract), encoding="utf-8")
+        return validate_skills.enforcement_errors(directory, read_frontmatter(directory))
+
+    CONTRACT = {"format": "andy-agent-skills/answer-contract", "format_version": 1, "skill": "demo",
+                "role": "skill", "confidence": "optional", "stop_allowed": True, "severity": False, "locators": "verify"}
+
+    def test_valid_contract_and_no_contract_pass(self) -> None:
+        self.assertEqual(self.errors(self.CONTRACT), [])
+        self.assertEqual(self.errors(None), [])
+
+    def test_workflow_contract_names_existing_specialists(self) -> None:
+        workflow = {**self.CONTRACT, "role": "workflow", "specialists": ["demo"]}  # demo is the skill under test
+        self.assertEqual(self.errors(workflow), [])
+        errors = self.errors({**workflow, "specialists": ["demo", "demo"]})
+        self.assertTrue(any("`specialists` must list, once each" in e for e in errors), errors)
+
+    def test_contract_defects(self) -> None:
+        cases = {
+            "unknown fields version": {**self.CONTRACT, "version": "1.0.0"},
+            "is not 'demo'": {**self.CONTRACT, "skill": "other"},
+            "confidence must be one of": {**self.CONTRACT, "confidence": "maybe"},
+            "does not compile": {**self.CONTRACT, "require": [{"pattern": "(", "message": "x"}]},
+            "unknown fields": {**self.CONTRACT, "colour": "red"},
+            "must be true or false": {**self.CONTRACT, "severity": "yes"},
+            "only a workflow contract names `specialists`": {**self.CONTRACT, "specialists": ["demo"]},
+            "`specialists` must list, once each, skills of this repository": {
+                **self.CONTRACT, "role": "workflow", "specialists": ["no-such-skill"]},
+        }
+        for expected, contract in cases.items():
+            with self.subTest(expected=expected):
+                self.assertTrue(any(expected in e for e in self.errors(contract)), self.errors(contract))
+
+    def test_misspelt_marker_in_skill_text(self) -> None:
+        errors = self.errors(None, body="Label the claim NOT_VERIFIED.\n")
+        self.assertTrue(any("NOT VERIFIED" in e for e in errors), errors)
+        self.assertEqual(self.errors(None, body="Label the claim NOT VERIFIED; it was not verified.\n"), [])
+
+    def test_shared_tool_copy_must_be_current(self) -> None:
+        body = "Run [check](scripts/run_and_record.py) with [common](scripts/andy_common.py).\n"
+        directory_errors = self.errors(None, body=body)
+        self.assertTrue(any("is missing" in e for e in directory_errors), directory_errors)
+        self.assertTrue(self.errors(None, body="Run [check](scripts/verify_receipt.py).\n"))  # dependency not linked

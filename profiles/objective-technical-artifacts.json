@@ -1,0 +1,33 @@
+{
+  "format": "andy-agent-skills/profile",
+  "format_version": 1,
+  "id": "objective-technical-artifacts",
+  "title": "Objective Technical, Artifacts Only",
+  "installable": true,
+  "extends": "objective-technical-base",
+  "components": [
+    "facts-only-artifacts-only"
+  ],
+  "evidence_policy": "facts-only-artifacts-only",
+  "compatible_skills": [
+    {
+      "skill": "scanning-artifacts-exhaustively",
+      "note": "Compatible: works from supplied material and adds a coverage report."
+    },
+    {
+      "skill": "comparing-documents",
+      "note": "Compatible: uses only the supplied documents."
+    },
+    {
+      "skill": "verifying-facts-with-web-search",
+      "note": "Conflicts: needs web sources, which this profile excludes."
+    },
+    {
+      "skill": "researching-a-topic",
+      "note": "Conflicts: needs authoritative public sources, which this profile excludes."
+    }
+  ],
+  "known_issues": [
+    "Facts-Only: Artifacts Only does not stop: an unproven claim is labelled NOT VERIFIED, with what was searched and what would prove it, and the answer continues, also when the core result you asked for depends on that claim. Unlike this repository's skills (decision D1), it gives no stop line. Name the core result in your request and read the NOT VERIFIED labels before relying on the answer."
+  ]
+}

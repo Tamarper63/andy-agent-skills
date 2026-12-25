@@ -1,0 +1,26 @@
+{
+  "format": "andy-agent-skills/answer-contract",
+  "format_version": 1,
+  "skill": "reviewing-code-security",
+  "role": "skill",
+  "confidence": "optional",
+  "stop_allowed": true,
+  "severity": true,
+  "locators": "verify",
+  "result_check": "check_security_review",
+  "require": [],
+  "forbid": [
+    {
+      "pattern": "(?im)^[ \\t>*_-]*(?:overall[ \\t]+)?(?:verdict|status|result|conclusion|assessment)[ \\t*_]*:[ \\t*_]*(?:safe|secure|compliant|approved|passed|no[ \\t]+(?:security[ \\t]+)?(?:vulnerabilities|issues|findings)(?:[ \\t]+found)?|vulnerability[- ]free)[ \\t*_.!]*$",
+      "message": "the review reports findings and coverage only; remove the overall secure/safe/compliant/approved verdict line"
+    },
+    {
+      "pattern": "(?im)^(?![^\\n]*\\b(?:not|cannot|can't|never|no|nor|without|whether|unless)\\b)[^\\n]*\\b(?:code(?:base)?|application|app|system|project|repository|repo|service|software|change|diff|pull request)\\s+(?:is|are)\\s+(?:now\\s+)?(?:fully\\s+|completely\\s+|entirely\\s+)?(?:secure|safe|compliant|vulnerability[- ]free|free\\s+(?:of|from)\\s+(?:vulnerabilities|security\\s+(?:issues|flaws|weaknesses)))\\b",
+      "message": "do not declare the code secure, safe, compliant or free of vulnerabilities; state the findings, the coverage and what the review does not establish"
+    },
+    {
+      "pattern": "(?im)^(?![^\\n]*\\b(?:not|cannot|can't|does\\s+not|do\\s+not|doesn't)\\b)[^\\n]*\\bno\\s+(?:security\\s+)?vulnerabilit(?:y|ies)\\s+(?:was\\s+|were\\s+|are\\s+|is\\s+)?(?:found|detected|present|exists?|identified)\\b",
+      "message": "do not claim that no vulnerabilities exist; report the findings, the dismissed candidates and the coverage gaps"
+    }
+  ]
+}

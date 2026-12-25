@@ -15,7 +15,7 @@ Checks the files Git would publish (tracked, plus untracked files that are not i
   Claude Code) are strict JSON (scripts/strict_json.py), name the same plugin and carry the same version. Each host reads only its own
   file, so a mismatch gives the two hosts different versions. plugin.json must also conform to the
   official Agent Plugins 1.0.0 schema, kept unmodified in scripts/schemas/ (needs the pinned jsonschema
-  package from scripts/requirements.txt). .claude-plugin/plugin.json is validated by Claude Code's own
+  package from the `dev` dependency group in pyproject.toml). .claude-plugin/plugin.json is validated by Claude Code's own
   `claude plugin validate --strict`, which the validation workflow runs.
 - Marketplaces: .claude-plugin/marketplace.json and .agents/plugins/marketplace.json each list the
   plugin exactly once, from this repository at the tag v<version> of plugin.json. A host adds the
@@ -24,6 +24,9 @@ Checks the files Git would publish (tracked, plus untracked files that are not i
 - Generated files: docs/rule-install-commands.md and docs/rule-install-commands.json match
   scripts/build_rule_install_commands.py, and catalog/skills.json is valid and the skill entries of
   skills/README.md match it (scripts/build_skill_catalog.py).
+- Hooks and commands: hooks/hooks.json registers the completion gate for UserPromptSubmit, PostToolUse
+  and Stop through ${CLAUDE_PLUGIN_ROOT}, and every command names a published file. Generated copies
+  (shared tools in skills, profile pages) are current.
 - Optional: with --claude-validate-json, the output of `claude plugin validate . --json` must report
   success and exactly one `<plugin>:<skill>` entry per skill in the inventory.
 
@@ -123,7 +126,7 @@ def check_agent_plugins_schema(path: str, manifest: dict, errors: list[str]) -> 
         from jsonschema import Draft202012Validator  # imported here: publish_release.py loads this module too
     except ImportError:
         errors.append(f"{path}: cannot validate against the Agent Plugins schema: the jsonschema package is "
-                      "not installed (run `pip install -r scripts/requirements.txt`)")
+                      "not installed (run `python -m pip install --group dev`)")
         return
     try:
         schema = json.loads(AGENT_PLUGINS_SCHEMA_FILE.read_text(encoding="utf-8"))
@@ -213,14 +216,50 @@ def check_codex_entry(path: str, entry: dict, errors: list[str]) -> None:
         errors.append(f"{path}: category must be a non-empty string, found {category!r}")
 
 
+GENERATORS = (  # each one's --check exits 1 when its generated files are out of date
+    ROOT / "scripts" / "build_rule_install_commands.py",
+    ROOT / "scripts" / "build_skill_catalog.py",
+    ROOT / "scripts" / "build_profile_assets.py",
+    ROOT / "tools" / "sync_skill_tools.py",
+)
+HOOK_EVENTS = {"UserPromptSubmit", "PostToolUse", "Stop"}
+PLUGIN_ROOT_VARIABLE = "${CLAUDE_PLUGIN_ROOT}/"
+
+
 def check_generated(errors: list[str]) -> None:
-    for generator in ("build_rule_install_commands.py", "build_skill_catalog.py"):
-        result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / generator), "--check"],
-            cwd=ROOT, capture_output=True, text=True,
-        )
+    for generator in GENERATORS:
+        if not generator.is_file():
+            errors.append(f"{generator.relative_to(ROOT)}: missing generator")
+            continue
+        result = subprocess.run([sys.executable, "-B", str(generator), "--check"], cwd=ROOT, capture_output=True, text=True)
         if result.returncode != 0:
             errors.append((result.stdout + result.stderr).strip())
+
+
+def check_hooks_and_commands(files: list[str], errors: list[str]) -> None:
+    """hooks/hooks.json registers only commands that ship with the plugin.
+
+    Both hosts read hooks/hooks.json at the plugin root (Claude Code: plugins reference, Hooks; Codex: hooks,
+    Plugin-provided hooks) and set CLAUDE_PLUGIN_ROOT for the command, so a hook command must name a published
+    file through that variable.
+    """
+    hooks = load_json("hooks/hooks.json", errors)
+    if hooks is not None:
+        events = hooks.get("hooks")
+        if not isinstance(events, dict) or set(events) != HOOK_EVENTS:
+            errors.append(f"hooks/hooks.json: `hooks` must register exactly {', '.join(sorted(HOOK_EVENTS))}")
+            events = events if isinstance(events, dict) else {}
+        for event, groups in events.items():
+            for group in groups if isinstance(groups, list) else []:
+                for hook in group.get("hooks", []) if isinstance(group, dict) else []:
+                    command = hook.get("command", "") if isinstance(hook, dict) else ""
+                    targets = re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"\s]+)', command)
+                    if hook.get("type") != "command" or not targets:
+                        errors.append(f"hooks/hooks.json: {event}: each hook must be a command that runs a plugin file "
+                                      f"through {PLUGIN_ROOT_VARIABLE}")
+                    for target in targets:
+                        if target not in files:
+                            errors.append(f"hooks/hooks.json: {event}: {target} is not published with the plugin")
 
 
 def check_claude_validate(report_path: str, skills: list[str], errors: list[str]) -> None:
@@ -244,10 +283,12 @@ def check_claude_validate(report_path: str, skills: list[str], errors: list[str]
 
 def main(arguments: list[str]) -> int:
     errors: list[str] = []
-    skills = check_inventory(published_files(), errors)
+    files = published_files()
+    skills = check_inventory(files, errors)
     check_manifests(errors)
     check_marketplaces(errors)
     check_generated(errors)
+    check_hooks_and_commands(files, errors)
     if "--claude-validate-json" in arguments:
         index = arguments.index("--claude-validate-json")
         if index + 1 >= len(arguments):

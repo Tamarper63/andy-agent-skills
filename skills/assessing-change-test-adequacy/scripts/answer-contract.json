@@ -1,0 +1,13 @@
+{
+  "format": "andy-agent-skills/answer-contract",
+  "format_version": 1,
+  "skill": "assessing-change-test-adequacy",
+  "role": "workflow",
+  "specialists": ["reviewing-regression-risk", "reviewing-test-coverage", "generating-unit-tests"],
+  "confidence": "required",
+  "stop_allowed": true,
+  "severity": false,
+  "locators": "verify",
+  "require": [],
+  "forbid": []
+}

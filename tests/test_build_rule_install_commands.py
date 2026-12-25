@@ -171,6 +171,16 @@ class CommandBehaviorTest(unittest.TestCase):
         self.assertIn("Already installed: ./CLAUDE.md", again.stdout)
         self.assertEqual(dest.read_bytes(), b"# My project\nno trailing newline\n\n" + self.block())
 
+    def test_reinstalling_after_removing_the_block_keeps_one_blank_line(self) -> None:
+        dest = self.project / "AGENTS.md"
+        dest.write_bytes(b"# Notes\n")
+        key = ("codex", "project", "agents-md")
+        for _ in range(3):
+            self.assertEqual(self.run_command(key).returncode, 0)
+            self.assertEqual(dest.read_bytes(), b"# Notes\n\n" + self.block())
+            dest.write_bytes(dest.read_bytes().replace(self.block(), b""))  # the documented removal
+        self.assertEqual(dest.read_bytes(), b"# Notes\n\n")
+
     def test_new_project_claude_md_imports_existing_agents_md(self) -> None:
         (self.project / "AGENTS.md").write_text("codex notes\n", encoding="utf-8")
         result = self.run_command(("claude-code", "project", "claude-md"))
@@ -184,6 +194,38 @@ class CommandBehaviorTest(unittest.TestCase):
         (self.project / "CLAUDE.local.md").write_text("local\n", encoding="utf-8")
         self.run_command(("claude-code", "project", "claude-md"))
         self.assertEqual((self.project / "CLAUDE.md").read_bytes(), self.block())
+
+    def test_F12_a_begin_marker_without_its_end_is_not_reported_installed(self) -> None:
+        begin = f"<!-- BEGIN library instruction: {self.SLUG} -->\n".encode()
+        end = f"<!-- END library instruction: {self.SLUG} -->\n".encode()
+        config, codex = self.home / ".claude", self.home / ".codex"
+        destinations = {("claude-code", "project", "claude-md"): self.project / "CLAUDE.md",
+                        ("claude-code", "user", "claude-md"): config / "CLAUDE.md",
+                        ("codex", "project", "agents-md"): self.project / "AGENTS.md",
+                        ("codex", "user", "agents-md"): codex / "AGENTS.md"}
+        for key, dest in destinations.items():
+            with self.subTest(destination=key):
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                for partial in (b"mine\n" + begin + b"half a rule\n", end + b"mine\n" + begin):
+                    dest.write_bytes(partial)
+                    result = self.run_command(key)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertNotIn("Already installed", result.stdout)
+                    self.assertIn("Incomplete install", result.stderr)
+                    self.assertEqual(dest.read_bytes(), partial)
+                # A complete block, as installed earlier, is recognized and left alone; nothing is added twice.
+                complete = b"mine\n" + begin + b"older text\n" + end
+                dest.write_bytes(complete)
+                result = self.run_command(key)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Already installed", result.stdout)
+                self.assertEqual(dest.read_bytes(), complete)
+                dest.unlink()
+                self.assertEqual(self.run_command(key).returncode, 0)
+                once = dest.read_bytes()
+                self.assertIn("Already installed", self.run_command(key).stdout)
+                self.assertEqual(dest.read_bytes(), once)
+                self.assertEqual(once.count(begin), 1)
 
     def test_block_installed_by_the_website_is_recognized(self) -> None:
         dest = self.project / "AGENTS.md"
@@ -223,6 +265,43 @@ class CommandBehaviorTest(unittest.TestCase):
         result = self.run_command(("claude-code", "user", "claude-md"))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.home / ".claude" / "CLAUDE.md").read_bytes(), self.block())
+
+    # Claude Code reads user instructions from $CLAUDE_CONFIG_DIR when it is set
+    # (https://code.claude.com/docs/en/memory), so the all-projects commands write there.
+
+    def test_claude_user_commands_honour_claude_config_dir(self) -> None:
+        config = self.home / "my claude config"   # a path with spaces
+        env = {"CLAUDE_CONFIG_DIR": str(config)}
+        rule_file = self.run_command(("claude-code", "user", "rule-file"), env=env)
+        self.assertEqual(rule_file.returncode, 0, rule_file.stderr)
+        self.assertIn(f"Installed: {config}/rules/{self.SLUG}.md", rule_file.stdout)
+        claude_md = self.run_command(("claude-code", "user", "claude-md"), env=env)
+        self.assertEqual(claude_md.returncode, 0, claude_md.stderr)
+        self.assertEqual((config / "rules" / f"{self.SLUG}.md").read_bytes(), self.rule)
+        self.assertEqual((config / "CLAUDE.md").read_bytes(), self.block())
+        self.assertFalse((self.home / ".claude").exists())
+        # A repeated run changes nothing.
+        self.assertIn("Already installed", self.run_command(("claude-code", "user", "rule-file"), env=env).stdout)
+        self.assertIn("Already installed", self.run_command(("claude-code", "user", "claude-md"), env=env).stdout)
+        self.assertEqual((config / "CLAUDE.md").read_bytes(), self.block())
+
+    def test_empty_claude_config_dir_means_the_default(self) -> None:
+        for key in (("claude-code", "user", "rule-file"), ("claude-code", "user", "claude-md")):
+            with self.subTest(key=key):
+                result = self.run_command(key, env={"CLAUDE_CONFIG_DIR": ""})
+                self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.home / ".claude" / "rules" / f"{self.SLUG}.md").read_bytes(), self.rule)
+        self.assertEqual((self.home / ".claude" / "CLAUDE.md").read_bytes(), self.block())
+
+    def test_failed_download_with_claude_config_dir_creates_nothing(self) -> None:
+        missing = self.source.with_name("missing.md")
+        config = self.home / "my claude config"
+        for key in (("claude-code", "user", "rule-file"), ("claude-code", "user", "claude-md")):
+            with self.subTest(key=key):
+                result = self.run_command(key, source=missing, env={"CLAUDE_CONFIG_DIR": str(config)})
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Download failed: nothing was changed.", result.stderr)
+        self.assertEqual(list(self.home.iterdir()), [])
 
 
 if __name__ == "__main__":

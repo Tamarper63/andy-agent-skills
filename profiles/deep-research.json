@@ -1,0 +1,31 @@
+{
+  "format": "andy-agent-skills/profile",
+  "format_version": 1,
+  "id": "deep-research",
+  "title": "Deep Research",
+  "installable": true,
+  "extends": "objective-technical-cited",
+  "components": [
+    "deep-search",
+    "do-not-confirm-without-evidence"
+  ],
+  "evidence_policy": "cited-authoritative-sources",
+  "compatible_skills": [
+    {
+      "skill": "researching-a-topic",
+      "note": "Compatible: use it for one cited synthesis; it defines its own report."
+    },
+    {
+      "skill": "verifying-facts-with-web-search",
+      "note": "Compatible: use it to verify one claim."
+    },
+    {
+      "skill": "scanning-artifacts-exhaustively",
+      "note": "Compatible for local material, but external claims still need sources under this profile."
+    }
+  ],
+  "known_issues": [
+    "When web retrieval is unavailable for the claim an answer depends on, Deep Search defers to the active evidence policy, so this profile answers exactly `HANDS UP – no source, cannot verify.` and stops, without gap records. A secondary claim without retrieval is labelled NOT VERIFIED, with what was attempted, and the answer continues with the supported parts.",
+    "Without web retrieval in the session, every answer whose core claim needs external facts stops."
+  ]
+}

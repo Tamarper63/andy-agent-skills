@@ -10,7 +10,7 @@
       "source": {
         "source": "github",
         "repo": "Tamarper63/andy-agent-skills",
-        "ref": "v0.3.0"
+        "ref": "v0.4.0"
       },
       "description": "Andy Agent Lab skills for evidence-based code review, testing, UI/UX, SEO, writing and fact verification."
     }

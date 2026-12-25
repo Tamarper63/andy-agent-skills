@@ -1,0 +1,94 @@
+{
+  "format": "andy-agent-skills/output-conventions",
+  "format_version": 1,
+  "version": "1.0.0",
+  "description": "The language-independent tokens every rule, skill and check of this repository uses. One source: tools/sync_skill_tools.py copies this file into each skill that runs tools/check_answer.py, and scripts/validate_skills.py checks SKILL.md text against it.",
+  "markers": [
+    {
+      "token": "NOT VERIFIED",
+      "meaning": "A claim is not supported by the evidence that was checked. It limits only the conclusions that depend on it."
+    },
+    {
+      "token": "INSUFFICIENT_EVIDENCE",
+      "meaning": "Required evidence is missing. Written as `INSUFFICIENT_EVIDENCE: <specific missing evidence>`."
+    },
+    {
+      "token": "DISPUTED",
+      "meaning": "Authoritative sources materially disagree; both are cited."
+    },
+    {
+      "token": "UNAVAILABLE",
+      "meaning": "Gap result: a permitted source could not be reached or opened."
+    },
+    {
+      "token": "NOT FOUND",
+      "meaning": "Gap result: every permitted, reachable source was checked and none establishes the claim."
+    },
+    {
+      "token": "BROWSING_UNAVAILABLE",
+      "meaning": "Web retrieval was required and is not available in this environment."
+    }
+  ],
+  "forbidden_tokens": [
+    {
+      "token": "NOT ATTEMPTED",
+      "reason": "Decision D1: a gap may be declared only after every permitted, reachable source was checked."
+    }
+  ],
+  "stop": {
+    "decision": "D1",
+    "description": "Continue by default. Stop only when the core result the user asked for depends on a claim that is not verified. A stop gives no conclusion and no partial findings: the first line is one of the markers, then only gap records follow. No confidence score is given on a stop. Current limitation: the rules that define the two HANDS UP lines tell the agent to give the line alone, so gap records after them are optional; anything else after them is still refused.",
+    "markers": [
+      {
+        "line": "HANDS UP – no source, cannot verify.",
+        "defined_by": "rules/cited-authoritative-sources.md, rules/evidence-gated-academic-mode.md",
+        "gap_records": "optional"
+      },
+      {
+        "line": "HANDS UP – no artifact, cannot verify.",
+        "defined_by": "rules/evidence-gated-academic-mode.md",
+        "gap_records": "optional"
+      },
+      {
+        "prefix": "INSUFFICIENT_EVIDENCE: ",
+        "defined_by": "skills (a stop line names the core result that could not be established)",
+        "gap_records": "required"
+      }
+    ]
+  },
+  "gap_record": {
+    "decision": "D1",
+    "description": "Each gap states the claim, what was checked, the result and what would establish the claim.",
+    "first_line_prefix": "GAP: ",
+    "fields": [
+      "Checked",
+      "Result",
+      "Would establish"
+    ],
+    "results": [
+      "UNAVAILABLE",
+      "NOT FOUND"
+    ],
+    "example": "GAP: The service retains logs for 45 days.\n- Checked: policy.pdf p. 1-12; retention.md\n- Result: NOT FOUND\n- Would establish: the current retention schedule or a retention setting export"
+  },
+  "confidence": {
+    "decision": "D2",
+    "description": "Two lines at the end of the answer. The score is a judgment of evidence strength on 0-100 with its basis; it is not a probability. No score on a stop.",
+    "score_line": "Confidence: <0-100>/100 (evidence strength, not a probability)",
+    "basis_prefix": "Basis: ",
+    "example": "Confidence: 72/100 (evidence strength, not a probability)\nBasis: three of four claims checked against the cited standard; the fourth relies on a vendor page only."
+  },
+  "severity": {
+    "scale": [
+      "P0",
+      "P1",
+      "P2"
+    ],
+    "description": "The severity tokens of skills that rate findings P0 / P1 / P2. Each skill states what its levels mean; this file fixes only the tokens."
+  },
+  "pause": {
+    "prefix": "NEEDS INPUT: ",
+    "max_lines": 12,
+    "description": "First line of an answer that stops to ask the user for a decision or a missing input before the result. Such an answer gives no result, so checks that require result parts (a confidence score, a checked report) do not apply to it; every other check still does. Because it gives no result, it may not carry one: no result token, Confidence line, Run: line, severity token (in a skill that rates severity), heading or table row, and at most max_lines non-empty lines."
+  }
+}

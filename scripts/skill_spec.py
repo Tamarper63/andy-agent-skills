@@ -1,7 +1,7 @@
 """Read a SKILL.md's frontmatter and check it against the Agent Skills specification.
 
 Specification: https://agentskills.io/specification. Used by scripts/validate_skills.py and
-scripts/build_skill_catalog.py; needs PyYAML (scripts/requirements.txt). scripts/package_skills.py
+scripts/build_skill_catalog.py; needs PyYAML (pyproject.toml, `dev` group). scripts/package_skills.py
 does not use it: packaging runs on the standard library alone.
 
     read_frontmatter(skill_dir)            the frontmatter as a dict; SkillError when there is none

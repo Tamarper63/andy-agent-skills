@@ -1,0 +1,13 @@
+{
+  "format": "andy-agent-skills/answer-contract",
+  "format_version": 1,
+  "skill": "fact-checking-drafts",
+  "role": "skill",
+  "confidence": "optional",
+  "stop_allowed": true,
+  "severity": false,
+  "locators": "verify",
+  "result_check": "fact_check_ledger",
+  "require": [],
+  "forbid": []
+}

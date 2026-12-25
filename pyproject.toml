@@ -1,0 +1,13 @@
+# This repository is not a Python package: nothing here is built or published to PyPI.
+# The file holds only the development dependencies of scripts/ and tests/, as a dependency group
+# (https://packaging.python.org/en/latest/specifications/dependency-groups/).
+# Install them with pip 25.1 or later:  python -m pip install --group dev
+# The scripts and tests need Python 3.11 or later.
+
+[dependency-groups]
+dev = [
+    # PyYAML: reads the YAML frontmatter of SKILL.md, with its safe loader (MIT).
+    "PyYAML==6.0.4",
+    # jsonschema: validates plugin.json against the vendored Agent Plugins schema, JSON Schema 2020-12 (MIT).
+    "jsonschema==4.26.0",
+]

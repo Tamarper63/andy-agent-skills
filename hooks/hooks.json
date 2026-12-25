@@ -1,0 +1,14 @@
+{
+  "description": "Andy Agent Skills completion gate, optional and off unless ANDY_COMPLETION_GATE=on: when a turn used one of this plugin's skills, it repeats that skill's own answer check (check_answer.py and its answer contract) on the final answer. See docs/enforcement.md.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/completion_gate.py\"", "timeout": 30}]}
+    ],
+    "PostToolUse": [
+      {"matcher": "Skill|Read|Bash", "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/completion_gate.py\"", "timeout": 30}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/completion_gate.py\"", "timeout": 60}]}
+    ]
+  }
+}

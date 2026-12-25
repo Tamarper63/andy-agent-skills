@@ -1,0 +1,31 @@
+{
+  "format": "andy-agent-skills/profile",
+  "format_version": 1,
+  "id": "engineering",
+  "title": "Engineering",
+  "installable": true,
+  "extends": "objective-technical-cited",
+  "components": [
+    "preserve-task-scope",
+    "read-all-provided-artifacts-first",
+    "analyze-before-answering"
+  ],
+  "evidence_policy": "cited-authoritative-sources",
+  "compatible_skills": [
+    {
+      "skill": "reviewing-code-best-practices",
+      "note": "Compatible: a task-specific review with its own report."
+    },
+    {
+      "skill": "checking-implementation-against-docs",
+      "note": "Compatible."
+    },
+    {
+      "skill": "planning-behavior-preserving-refactors",
+      "note": "Compatible: produces a plan; Preserve Task Scope keeps the change within it."
+    }
+  ],
+  "known_issues": [
+    "Cited Authoritative Sources fails closed with its line `HANDS UP – no source, cannot verify.` alone, so the stop does not say which claim or source was missing. This repository's skills (decision D1) add gap records after a stop line; this rule does not."
+  ]
+}

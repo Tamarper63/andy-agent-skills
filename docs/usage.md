@@ -39,9 +39,20 @@ A template does not load rules or skills. Install those separately if the reques
 
 ## Profiles
 
-A profile names components that only produce the intended behavior together. Apply it by installing each component it lists, in the stated order and to the same destination ([Profiles](../profiles/README.md)).
+A profile names rules that only produce the intended behavior together. To apply one, install each rule it lists, in the stated order and to the same destination, or paste the rule texts in that order into a chat assistant. Each profile page gives the steps under **Apply by hand** ([Profiles](../profiles/README.md#apply-a-profile)).
 
 Example: [Evidence-Gated Academic Mode](../profiles/evidence-gated-academic-mode.md) combines two rules for answers with authoritative citations and fixed VERIFIED / NOT VERIFIED / CONFIDENCE / NEXT STEPS sections.
+
+## Checks and workflows
+
+A skill with a CHECKS step ends with it: the agent runs the bundled scripts on its own result and reports which checks passed and which did not run. You can run the same scripts yourself; see [Checks and Enforcement](enforcement.md#run-the-checks-yourself). With the plugin, you can turn on the completion gate (`ANDY_COMPLETION_GATE=on`); it then checks the final answer of every turn that used one of its skills against that skill's answer contract. For a skill without a contract (every skill except `fact-checking-drafts`, `reviewing-code-security`, `running-engineering-quality-gate`, `assessing-change-test-adequacy` and `auditing-search-and-conversion-visibility`), it reports the answer as not checked ([Completion gate](enforcement.md#completion-gate-hook)).
+
+Three skills are workflows. Each runs its specialist skills in order and computes its final result from their handoffs with a bundled script, which it runs again before delivery:
+- [Engineering quality gate](../skills/running-engineering-quality-gate/SKILL.md);
+- [Test adequacy of a change](../skills/assessing-change-test-adequacy/SKILL.md);
+- [Search and conversion visibility](../skills/auditing-search-and-conversion-visibility/SKILL.md).
+
+The specialist skills a workflow names must be installed too. For a person carrying out a procedure, see the [playbooks](playbooks/README.md).
 
 ## Check what is active
 

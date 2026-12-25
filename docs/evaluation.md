@@ -11,12 +11,15 @@ The [validation workflow](../.github/workflows/validate-skills.yml) is configure
 - Regression behavior of distribution checks, packaging, and release tooling.
 - Release file contents and their correspondence with tracked source files.
 - That every evaluation case is complete and belongs to an existing skill.
+- Answer contracts, the spelling of output markers in skill texts, and that every skill's copies of the shared tools in `tools/` are current.
+- That the plugin's hooks name published files, and that the generated profile pages are current.
+- The behaviour of every bundled script and of the optional completion gate, with fixtures that contain known defects: unit and integration tests in `tests/`.
 
-Setup and commands: [Development](../README.md#development). These checks do not run a model, so they do not show how an agent behaves with a skill.
+Setup and commands: [Development](../README.md#development). These checks do not run a model, so they do not show how an agent behaves with a skill. They do show that each script decides correctly on known inputs, and the [limits of each check](enforcement.md#what-the-checks-do-not-prove) still apply.
 
 ## Behavioral evaluations
 
-18 of the 25 skills have published cases in [`evals/`](../evals/README.md), three each, 54 in total. Not every skill has published cases. They check whether the agent selects the skill from a natural request, delivers the promised result, continues on its own when details are missing, and stays within the skill's limits.
+18 of the 30 skills have published cases in [`evals/`](../evals/README.md), three each, 54 in total. Not every skill has published cases. They check whether the agent selects the skill from a natural request, delivers the promised result, continues on its own when details are missing, and stays within the skill's limits.
 
 ### Results
 
@@ -43,4 +46,4 @@ Short texts were the exception. Anthropic's guidance for writing skills notes th
 - Only Claude Code was used. Codex, Claude.ai and other models were not evaluated.
 - The fixtures are small. Large repositories and long documents were not evaluated.
 - Subjective quality, such as visual design or how natural a text sounds, is only partly covered: the cases check concrete conditions, not taste.
-- Rules, the profile and prompt templates have no evaluation cases.
+- Rules, profiles and prompt templates have no evaluation cases.

@@ -1,0 +1,704 @@
+{
+  "format": "andy-agent-skills/code-security-checklist",
+  "format_version": 1,
+  "version": "1.0.0",
+  "description": "Review areas of reviewing-code-security, mapped to OWASP ASVS 5.0.0 requirement and section IDs, OWASP Top 10:2025 categories and CWE ids. ASVS text is not reproduced (CC BY-SA 4.0): each check is a short paraphrase with the ID to look up.",
+  "sources": {
+    "ASVS-5.0.0": {
+      "title": "OWASP Application Security Verification Standard 5.0.0",
+      "url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+      "version": "5.0.0 (release published 2025-05-30): IDs checked against the release CSV (sha256 6124dba176dc...) on 2026-12-21",
+      "use": "verification standard: the basis of the checklist"
+    },
+    "TOP10-2025": {
+      "title": "OWASP Top 10:2025",
+      "url": "https://owasp.org/Top10/2025/",
+      "version": "2025 release",
+      "use": "awareness document: grouping and prioritising findings only"
+    },
+    "CWE-TOP25-2026": {
+      "title": "2026 CWE Top 25 Most Dangerous Software Weaknesses",
+      "url": "https://cwe.mitre.org/top25/archive/2026/2026_cwe_top25.html",
+      "version": "2026 edition, page updated 2026-12-15",
+      "use": "weakness vocabulary (ids and names)"
+    },
+    "CWE-API": {
+      "title": "MITRE CWE REST API, weakness entries",
+      "url": "https://cwe-api.mitre.org/api/v1/cwe/weakness/",
+      "version": "read 2026-12-17",
+      "use": "existence and names of CWE ids outside the Top 25"
+    },
+    "OSV-API": {
+      "title": "OSV API, POST /v1/querybatch",
+      "url": "https://google.github.io/osv.dev/post-v1-querybatch/",
+      "version": "read 2026-12-17",
+      "use": "dependency vulnerability lookup (opt-in)"
+    }
+  },
+  "severity": {
+    "P0": "Untrusted input demonstrably reaches a dangerous sink with no effective control on the quoted path; or a live-looking credential is exposed in the code or committed configuration; or a sensitive function has no authentication or authorization.",
+    "P1": "A weakness that needs a precondition (an account, a specific configuration, user interaction) or a partial bypass of a control to exploit; or a pinned dependency with an OSV record.",
+    "P2": "A hardening or defence-in-depth gap: a protection missing where another control is in place, or a weakness with no direct path from untrusted data."
+  },
+  "confidence": {
+    "confirmed": "Every step from the untrusted source to the sink is quoted from inspected code, the source is reachable by an untrusted party in the inspected code, and no adequate sanitizer or check is on the path.",
+    "likely": "The path is quoted, but one link rests on code or configuration that was not inspected (a caller, a framework default, a deployment setting).",
+    "possible": "The dangerous construct is present and untrusted data could plausibly reach it, but the path could not be traced to a source in the inspected code."
+  },
+  "top10": {
+    "A01": "Broken Access Control",
+    "A02": "Security Misconfiguration",
+    "A03": "Software Supply Chain Failures",
+    "A04": "Cryptographic Failures",
+    "A05": "Injection",
+    "A06": "Insecure Design",
+    "A07": "Authentication Failures",
+    "A08": "Software or Data Integrity Failures",
+    "A09": "Security Logging & Alerting Failures",
+    "A10": "Mishandling of Exceptional Conditions"
+  },
+  "path_required_cwes": [
+    "CWE-20",
+    "CWE-22",
+    "CWE-77",
+    "CWE-78",
+    "CWE-79",
+    "CWE-89",
+    "CWE-94",
+    "CWE-98",
+    "CWE-434",
+    "CWE-502",
+    "CWE-601",
+    "CWE-611",
+    "CWE-639",
+    "CWE-918",
+    "CWE-1336"
+  ],
+  "cwe": {
+    "CWE-20": {
+      "name": "Improper Input Validation",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A05"
+    },
+    "CWE-22": {
+      "name": "Improper Limitation of a Pathname to a Restricted Directory",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A01"
+    },
+    "CWE-77": {
+      "name": "Improper Neutralization of Special Elements used in a Command",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A05"
+    },
+    "CWE-78": {
+      "name": "Improper Neutralization of Special Elements used in an OS Command",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A05"
+    },
+    "CWE-79": {
+      "name": "Improper Neutralization of Input During Web Page Generation",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A05"
+    },
+    "CWE-89": {
+      "name": "Improper Neutralization of Special Elements used in an SQL Command",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A05"
+    },
+    "CWE-94": {
+      "name": "Improper Control of Generation of Code",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A05"
+    },
+    "CWE-98": {
+      "name": "Improper Control of Filename for Include/Require Statement in PHP Program",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A05"
+    },
+    "CWE-121": {
+      "name": "Stack-based Buffer Overflow",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": null
+    },
+    "CWE-122": {
+      "name": "Heap-based Buffer Overflow",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": null
+    },
+    "CWE-125": {
+      "name": "Out-of-bounds Read",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": null
+    },
+    "CWE-200": {
+      "name": "Exposure of Sensitive Information to an Unauthorized Actor",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A01"
+    },
+    "CWE-209": {
+      "name": "Generation of Error Message Containing Sensitive Information",
+      "verified_by": "CWE-API",
+      "top10": "A10"
+    },
+    "CWE-269": {
+      "name": "Improper Privilege Management",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A06"
+    },
+    "CWE-284": {
+      "name": "Improper Access Control",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A01"
+    },
+    "CWE-287": {
+      "name": "Improper Authentication",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A07"
+    },
+    "CWE-288": {
+      "name": "Authentication Bypass Using an Alternate Path or Channel",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A07"
+    },
+    "CWE-295": {
+      "name": "Improper Certificate Validation",
+      "verified_by": "CWE-API",
+      "top10": "A07"
+    },
+    "CWE-306": {
+      "name": "Missing Authentication for Critical Functionality",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A07"
+    },
+    "CWE-327": {
+      "name": "Use of a Broken or Risky Cryptographic Algorithm",
+      "verified_by": "CWE-API",
+      "top10": "A04"
+    },
+    "CWE-328": {
+      "name": "Use of Weak Hash",
+      "verified_by": "CWE-API",
+      "top10": "A04"
+    },
+    "CWE-330": {
+      "name": "Use of Insufficiently Random Values",
+      "verified_by": "CWE-API",
+      "top10": "A04"
+    },
+    "CWE-338": {
+      "name": "Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)",
+      "verified_by": "CWE-API",
+      "top10": "A04"
+    },
+    "CWE-347": {
+      "name": "Improper Verification of Cryptographic Signature",
+      "verified_by": "CWE-API",
+      "top10": "A04"
+    },
+    "CWE-352": {
+      "name": "Cross-Site Request Forgery (CSRF)",
+      "verified_by": "CWE-API",
+      "top10": "A01"
+    },
+    "CWE-416": {
+      "name": "Use After Free",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": null
+    },
+    "CWE-434": {
+      "name": "Unrestricted Upload of File with Dangerous Type",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A06"
+    },
+    "CWE-489": {
+      "name": "Active Debug Code",
+      "verified_by": "CWE-API",
+      "top10": "A02"
+    },
+    "CWE-502": {
+      "name": "Deserialization of Untrusted Data",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A08"
+    },
+    "CWE-532": {
+      "name": "Insertion of Sensitive Information into Log File",
+      "verified_by": "CWE-API",
+      "top10": "A09"
+    },
+    "CWE-601": {
+      "name": "URL Redirection to Untrusted Site",
+      "verified_by": "CWE-API",
+      "top10": "A01"
+    },
+    "CWE-611": {
+      "name": "Improper Restriction of XML External Entity Reference",
+      "verified_by": "CWE-API",
+      "top10": "A02"
+    },
+    "CWE-614": {
+      "name": "Sensitive Cookie in HTTPS Session Without 'Secure' Attribute",
+      "verified_by": "CWE-API",
+      "top10": "A02"
+    },
+    "CWE-639": {
+      "name": "Authorization Bypass Through User-Controlled Key",
+      "verified_by": "CWE-API",
+      "top10": "A01"
+    },
+    "CWE-693": {
+      "name": "Protection Mechanism Failure",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A06"
+    },
+    "CWE-703": {
+      "name": "Improper Check or Handling of Exceptional Conditions",
+      "verified_by": "CWE-API",
+      "top10": "A10"
+    },
+    "CWE-755": {
+      "name": "Improper Handling of Exceptional Conditions",
+      "verified_by": "CWE-API",
+      "top10": "A10"
+    },
+    "CWE-787": {
+      "name": "Out-of-bounds Write",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": null
+    },
+    "CWE-798": {
+      "name": "Use of Hard-coded Credentials",
+      "verified_by": "CWE-API",
+      "top10": "A07"
+    },
+    "CWE-862": {
+      "name": "Missing Authorization",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A01"
+    },
+    "CWE-863": {
+      "name": "Incorrect Authorization",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A01"
+    },
+    "CWE-915": {
+      "name": "Improperly Controlled Modification of Dynamically-Determined Object Attributes",
+      "verified_by": "CWE-API",
+      "top10": "A08"
+    },
+    "CWE-916": {
+      "name": "Use of Password Hash With Insufficient Computational Effort",
+      "verified_by": "CWE-API",
+      "top10": "A04"
+    },
+    "CWE-918": {
+      "name": "Server-Side Request Forgery",
+      "verified_by": "CWE-TOP25-2026",
+      "top10": "A01"
+    },
+    "CWE-942": {
+      "name": "Permissive Cross-domain Security Policy with Untrusted Domains",
+      "verified_by": "CWE-API",
+      "top10": "A02"
+    },
+    "CWE-1004": {
+      "name": "Sensitive Cookie Without 'HttpOnly' Flag",
+      "verified_by": "CWE-API",
+      "top10": "A02"
+    },
+    "CWE-1104": {
+      "name": "Use of Unmaintained Third Party Components",
+      "verified_by": "CWE-API",
+      "top10": "A03"
+    },
+    "CWE-1336": {
+      "name": "Improper Neutralization of Special Elements Used in a Template Engine",
+      "verified_by": "CWE-API",
+      "top10": null
+    },
+    "CWE-1395": {
+      "name": "Dependency on Vulnerable Third-Party Component",
+      "verified_by": "CWE-API",
+      "top10": "A03"
+    }
+  },
+  "areas": [
+    {
+      "id": "injection",
+      "title": "Injection into interpreters",
+      "question": "Can untrusted data change the structure of an SQL query, a shell command, evaluated code or a server-side template?",
+      "check": [
+        "SQL: queries use parameters or an ORM query API; no query text is built from input (V1.2.4).",
+        "OS commands: programs are started with an argument list and no shell, or input is encoded for the shell (V1.2.5).",
+        "Dynamic code: no eval/exec/new Function on data an untrusted party influences (V1.3.2).",
+        "Templates: templates are not built from input; input reaches templates only as variables (V1.3.7).",
+        "Input validation at a trusted layer for the fields that reach these interpreters (V2.2.1, V2.2.2)."
+      ],
+      "asvs": [
+        "V1.2.4",
+        "V1.2.5",
+        "V1.3.2",
+        "V1.3.7",
+        "V2.2.1",
+        "V2.2.2"
+      ],
+      "cwes": [
+        "CWE-89",
+        "CWE-78",
+        "CWE-77",
+        "CWE-94",
+        "CWE-1336",
+        "CWE-20"
+      ],
+      "scanner_support": "SQL, shell, dynamic-code and template rules for Python, JavaScript/TypeScript, Java, Go and PHP"
+    },
+    {
+      "id": "cross-site-scripting",
+      "title": "Cross-site scripting and output encoding",
+      "question": "Is untrusted data written into HTML or JavaScript without encoding for its context?",
+      "check": [
+        "Template autoescaping stays on; values marked safe are traced to their origin (V1.2.1).",
+        "DOM writes use text APIs; innerHTML, document.write, dangerouslySetInnerHTML or v-html receive only sanitized HTML (V3.2.2, V1.3.1).",
+        "Data placed in script blocks or JSON is encoded for that context (V1.2.3)."
+      ],
+      "asvs": [
+        "V1.2.1",
+        "V1.2.3",
+        "V1.3.1",
+        "V3.2.2"
+      ],
+      "cwes": [
+        "CWE-79"
+      ],
+      "scanner_support": "autoescape, innerHTML-family and PHP echo rules"
+    },
+    {
+      "id": "access-control",
+      "title": "Authorization and object access",
+      "question": "Does every function and record access check the caller's permission on the server, for the specific object?",
+      "check": [
+        "Each route or handler that reads or changes data checks the caller's permission at the server (V8.2.1, V8.3.1).",
+        "Object identifiers from the request are checked against the caller (no access to another user's record by changing an id) (V8.2.2, V8.3.3).",
+        "Tenant boundaries are enforced in queries (V8.4.1).",
+        "Role or privilege changes are restricted to authorized callers."
+      ],
+      "asvs": [
+        "V8.2.1",
+        "V8.2.2",
+        "V8.3.1",
+        "V8.3.3",
+        "V8.4.1"
+      ],
+      "cwes": [
+        "CWE-862",
+        "CWE-863",
+        "CWE-284",
+        "CWE-639",
+        "CWE-269"
+      ],
+      "scanner_support": "none: read the route and handler code"
+    },
+    {
+      "id": "request-forgery-and-redirects",
+      "title": "Server-side request forgery and redirects",
+      "question": "Can a request make the server call a URL of the requester's choice, or redirect a user to an untrusted site?",
+      "check": [
+        "Outgoing requests to URLs influenced by input use an allowlist of hosts, schemes and ports (V1.3.6, V13.2.4).",
+        "Server-side HTTP clients do not follow redirects unless intended (V15.3.2).",
+        "Redirect targets from input are restricted to allowed destinations (V3.7.2)."
+      ],
+      "asvs": [
+        "V1.3.6",
+        "V13.2.4",
+        "V15.3.2",
+        "V3.7.2"
+      ],
+      "cwes": [
+        "CWE-918",
+        "CWE-601"
+      ],
+      "scanner_support": "HTTP-client rules for Python and JavaScript/TypeScript"
+    },
+    {
+      "id": "browser-controls",
+      "title": "Browser-facing controls: CORS, cookies, cross-site requests",
+      "question": "Do CORS, cookie attributes and request-forgery defenses limit what other sites can do with a user's session?",
+      "check": [
+        "Access-Control-Allow-Origin is a fixed value or an allowlist, never every origin for credentialed or sensitive resources (V3.4.2).",
+        "Session cookies set Secure and HttpOnly (V3.3.1, V3.3.4).",
+        "State-changing requests are protected against cross-site request forgery (V3.5.1)."
+      ],
+      "asvs": [
+        "V3.4.2",
+        "V3.3.1",
+        "V3.3.4",
+        "V3.5.1"
+      ],
+      "cwes": [
+        "CWE-942",
+        "CWE-614",
+        "CWE-1004",
+        "CWE-352"
+      ],
+      "scanner_support": "CORS wildcard rule; cookies and CSRF need reading"
+    },
+    {
+      "id": "authentication",
+      "title": "Authentication",
+      "question": "Is every sensitive function behind authentication, and is there no alternate path around it?",
+      "check": [
+        "Sensitive routes require authentication; no debug, test or legacy route bypasses it (V6.3.4).",
+        "Brute-force and credential-stuffing controls exist on login (V6.3.1).",
+        "No default accounts or built-in credentials (V6.3.2).",
+        "Password handling follows V6.2 (length, no truncation or modification)."
+      ],
+      "asvs": [
+        "V6.2",
+        "V6.3.1",
+        "V6.3.2",
+        "V6.3.4"
+      ],
+      "cwes": [
+        "CWE-287",
+        "CWE-306",
+        "CWE-288"
+      ],
+      "scanner_support": "none: read the authentication configuration and route decorators or middleware"
+    },
+    {
+      "id": "sessions-and-tokens",
+      "title": "Sessions and self-contained tokens",
+      "question": "Are session tokens generated, verified and accepted safely?",
+      "check": [
+        "Session tokens are verified by a trusted backend and are random and unique (V7.2.1, V7.2.3).",
+        "Self-contained tokens (JWT) are verified by signature with an allowlist of algorithms, never none (V9.1.1, V9.1.2).",
+        "Token lifetime and audience are checked (V9.2.1, V9.2.3).",
+        "OAuth and OIDC flows follow V10 when present."
+      ],
+      "asvs": [
+        "V7.2.1",
+        "V7.2.3",
+        "V9.1.1",
+        "V9.1.2",
+        "V9.2.1",
+        "V9.2.3",
+        "V10"
+      ],
+      "cwes": [
+        "CWE-347"
+      ],
+      "scanner_support": "JWT verification rules"
+    },
+    {
+      "id": "cryptography",
+      "title": "Cryptography and random values",
+      "question": "Are approved algorithms, password hashing functions and cryptographically secure random values used?",
+      "check": [
+        "No broken ciphers or modes such as ECB (V11.3.1, V11.3.2).",
+        "No MD5 or SHA-1 for security purposes (V11.4.1).",
+        "Passwords are stored with a password hashing function such as Argon2id, scrypt, bcrypt or PBKDF2 (V11.4.2).",
+        "Tokens, secrets, nonces and reset codes come from a cryptographically secure generator (V11.5.1)."
+      ],
+      "asvs": [
+        "V11.3.1",
+        "V11.3.2",
+        "V11.4.1",
+        "V11.4.2",
+        "V11.5.1"
+      ],
+      "cwes": [
+        "CWE-327",
+        "CWE-328",
+        "CWE-916",
+        "CWE-330",
+        "CWE-338"
+      ],
+      "scanner_support": "weak-hash, password-hash and insecure-random rules"
+    },
+    {
+      "id": "transport-security",
+      "title": "Transport security",
+      "question": "Is TLS used and are certificates verified on outgoing connections?",
+      "check": [
+        "External connections use TLS (V12.2.1, V12.3.1).",
+        "TLS clients verify certificates and host names; verification is never switched off (V12.3.2)."
+      ],
+      "asvs": [
+        "V12.2.1",
+        "V12.3.1",
+        "V12.3.2"
+      ],
+      "cwes": [
+        "CWE-295"
+      ],
+      "scanner_support": "TLS verification rules"
+    },
+    {
+      "id": "file-handling",
+      "title": "File handling",
+      "question": "Can input choose a file path, a file type that is executed, or a file to include?",
+      "check": [
+        "File paths are built from internal identifiers, not user-supplied names (V5.3.2); user-supplied names are validated or ignored (V5.4.1).",
+        "Uploaded files are checked for type and stored where they cannot be executed (V5.2.2, V5.3.1).",
+        "include/require and similar loaders never take a path from input."
+      ],
+      "asvs": [
+        "V5.2.2",
+        "V5.3.1",
+        "V5.3.2",
+        "V5.4.1"
+      ],
+      "cwes": [
+        "CWE-22",
+        "CWE-434",
+        "CWE-98"
+      ],
+      "scanner_support": "path-from-request and PHP include rules"
+    },
+    {
+      "id": "deserialization-and-parsing",
+      "title": "Deserialization, parsers and object binding",
+      "question": "Can untrusted data be deserialized into objects, resolve XML external entities, or set fields it should not?",
+      "check": [
+        "No native deserialization (pickle, ObjectInputStream, unserialize, unsafe YAML) of data another party can write (V1.5.2).",
+        "XML parsers disable external entities and DTDs (V1.5.1).",
+        "Request data is bound only to allowed fields (mass assignment) (V15.3.3)."
+      ],
+      "asvs": [
+        "V1.5.1",
+        "V1.5.2",
+        "V15.3.3"
+      ],
+      "cwes": [
+        "CWE-502",
+        "CWE-611",
+        "CWE-915"
+      ],
+      "scanner_support": "deserialization, YAML and XML rules"
+    },
+    {
+      "id": "configuration",
+      "title": "Security configuration",
+      "question": "Is debug or development behavior switched off for production, and are internal details kept out of responses?",
+      "check": [
+        "Debug modes are off in production configuration (V13.4.2).",
+        "Internal documentation and monitoring endpoints are not exposed unintentionally (V13.4.5).",
+        "Responses do not reveal detailed backend versions (V13.4.6)."
+      ],
+      "asvs": [
+        "V13.4.2",
+        "V13.4.5",
+        "V13.4.6"
+      ],
+      "cwes": [
+        "CWE-489"
+      ],
+      "scanner_support": "debug rule"
+    },
+    {
+      "id": "secrets",
+      "title": "Hard-coded secrets",
+      "question": "Are credentials, keys or tokens written in the source or committed configuration?",
+      "check": [
+        "No credentials, keys or tokens in source code or committed configuration; secrets come from a secret store or the environment (V13.3.1).",
+        "Access to secrets follows least privilege (V13.3.2)."
+      ],
+      "asvs": [
+        "V13.3.1",
+        "V13.3.2"
+      ],
+      "cwes": [
+        "CWE-798"
+      ],
+      "needs_scan": "secrets",
+      "scanner_support": "scan_secrets.py (known key formats, private keys, credential assignments, high-entropy values)"
+    },
+    {
+      "id": "data-protection",
+      "title": "Sensitive data exposure",
+      "question": "Does the code send, return or log more sensitive data than needed?",
+      "check": [
+        "Sensitive data is not put in URLs (V14.2.1).",
+        "Responses return only the fields required (V14.2.6, V15.3.1).",
+        "Logs do not contain secrets or sensitive personal data beyond what policy allows (V16.2.5)."
+      ],
+      "asvs": [
+        "V14.2.1",
+        "V14.2.6",
+        "V15.3.1",
+        "V16.2.5"
+      ],
+      "cwes": [
+        "CWE-200",
+        "CWE-532"
+      ],
+      "scanner_support": "none: read serializers, response models and logging calls"
+    },
+    {
+      "id": "errors-and-logging",
+      "title": "Error handling and security logging",
+      "question": "Do errors fail safely without leaking details, and are security events logged without injection?",
+      "check": [
+        "Unexpected errors return a generic message; stack traces and internal details stay in logs (V16.5.1).",
+        "Exceptions do not leave the application in an unsafe state (fail closed) (V16.5.3).",
+        "Authentication and authorization failures are logged (V16.3.1, V16.3.2).",
+        "Log entries encode data to prevent log injection (V16.4.1)."
+      ],
+      "asvs": [
+        "V16.3.1",
+        "V16.3.2",
+        "V16.4.1",
+        "V16.5.1",
+        "V16.5.3"
+      ],
+      "cwes": [
+        "CWE-209",
+        "CWE-703",
+        "CWE-755"
+      ],
+      "scanner_support": "none: read exception handlers and logging setup"
+    },
+    {
+      "id": "supply-chain",
+      "title": "Third-party components",
+      "question": "Do the pinned dependencies have published vulnerability records, and are components current?",
+      "check": [
+        "Each pinned dependency is checked against a vulnerability database (OSV) with the user's permission (V15.2.1).",
+        "Dependencies come from the expected repositories (V15.2.4).",
+        "Unpinned or unmaintained components are named as a limit."
+      ],
+      "asvs": [
+        "V15.2.1",
+        "V15.2.4"
+      ],
+      "cwes": [
+        "CWE-1104",
+        "CWE-1395"
+      ],
+      "needs_scan": "dependencies-osv",
+      "scanner_support": "list_dependencies.py (--osv only with permission)"
+    },
+    {
+      "id": "memory-safety",
+      "title": "Memory safety in unmanaged code",
+      "question": "Where the code is C, C++ or uses unsafe blocks or native extensions, are buffer bounds and object lifetimes handled safely?",
+      "check": [
+        "Memory-safe string and copy functions, bounds checks (V1.4.1).",
+        "Integer overflow checks on sizes and indexes (V1.4.2).",
+        "Freed memory is not used again (V1.4.3)."
+      ],
+      "asvs": [
+        "V1.4.1",
+        "V1.4.2",
+        "V1.4.3"
+      ],
+      "cwes": [
+        "CWE-787",
+        "CWE-416",
+        "CWE-125",
+        "CWE-122",
+        "CWE-121"
+      ],
+      "scanner_support": "none: the scanners do not cover C or C++"
+    }
+  ]
+}

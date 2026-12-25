@@ -16,9 +16,10 @@ How to install, check and update the content of this repository in Claude Code a
 | Tool | Needed for | Version this repository was tested with |
 |---|---|---|
 | [GitHub CLI](https://cli.github.com/) (`gh`) | One skill, with `gh skill` (a preview command) | 2.101.0 |
-| [Claude Code](https://code.claude.com/docs/en/skills) | Claude Code skills, plugin and rules | 2.1.334 |
+| [Claude Code](https://code.claude.com/docs/en/skills) | Claude Code skills, plugin and rules | 2.1.334 (strict plugin validation) and 2.1.348 (plugin install, hooks) |
 | [Codex CLI](https://developers.openai.com/codex/skills/) | Codex skills, plugin and rules | 0.171.0 |
 | A POSIX shell with `curl` (macOS, Linux or WSL) | Rule install commands | `sh`, `bash` and `zsh` on macOS |
+| Python 3.9 or later (`python3` on PATH) | The scripts bundled in skills and the optional completion gate; standard library only. Reading TOML files (`pyproject.toml`, `poetry.lock`, `uv.lock`) in `detect_versions.py` needs 3.11; on 3.9 they are listed as not read | 3.9.6 (the macOS system `python3`) and 3.14.7 |
 
 ## Skills
 
@@ -56,6 +57,8 @@ gh skill install Tamarper63/andy-agent-skills reviewing-website-seo --agent code
 - Choosing a version pins it: `reviewing-website-seo@v0.2.0` and `--pin v0.2.0` both install that tag (or commit SHA) and mark the skill as pinned, so `gh skill update` skips it. GitHub CLI documents no way to install a specific version without pinning it.
 - If the skill is already installed, `--force` overwrites it without asking. GitHub CLI does not document what happens without `--force` in a non-interactive run.
 
+A skill installed with `--scope project` (or extracted into `.claude/skills/` or `.agents/skills/`) is a new folder in your project. Until you commit it or add it to `.gitignore`, Git lists it as an uncommitted change, and skills that review "the current change", such as `reviewing-regression-risk`, count its files as part of that change.
+
 Check the install:
 
 - `gh skill list --json skillName,path,sourceURL,version,pinned` lists installed skills and where they are.
@@ -64,7 +67,7 @@ Check the install:
 
 ### All skills as a plugin
 
-The repository is one plugin, `andy-agent-skills`, in a marketplace named `andy-agent-lab`. The plugin contains every skill in `skills/`. It installs no rules, hooks or MCP servers.
+The repository is one plugin, `andy-agent-skills`, in a marketplace named `andy-agent-lab`. The plugin contains every skill in `skills/` and the hooks of the optional [completion gate](#the-completion-gate). It installs no rules, no profiles and no MCP servers.
 
 **Claude Code:**
 
@@ -75,6 +78,7 @@ claude plugin install andy-agent-skills@andy-agent-lab --scope user
 
 - `--scope user` (the default) makes it available in all your projects. `--scope project` enables it in the project's `.claude/settings.json`, which you can commit, and `--scope local` in `.claude/settings.local.json`, for you in this project only.
 - In a session, the same steps are `/plugin marketplace add Tamarper63/andy-agent-skills` and `/plugin install andy-agent-skills@andy-agent-lab`.
+- In one step: `claude plugin install andy-agent-skills --marketplace Tamarper63/andy-agent-skills` adds the marketplace to your user settings if it is not there yet, then installs the plugin (the `--marketplace` option of Claude Code 2.1.348).
 - The skills are named `andy-agent-skills:<skill>`, for example `/andy-agent-skills:reviewing-website-seo`.
 - Check: `claude plugin list --json` shows `andy-agent-skills@andy-agent-lab` with its version and `"enabled": true`. `claude plugin details andy-agent-skills` shows its component inventory, which lists every skill in `skills/`. In a new session, `/skills` lists them as `andy-agent-skills:<skill>`.
 
@@ -90,6 +94,16 @@ codex plugin add andy-agent-skills@andy-agent-lab
 - Check: `codex plugin list --json` shows the plugin in `installed`, with `"installed": true`, `"enabled": true` and its version. Then start a new session and look for the skills in `/skills`.
 
 Both marketplaces install the plugin from a release tag, `v<version>`, so changes that are not released are not installed. Before that tag exists, the install fails. In the plugin, Claude Code reads `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. Codex reads `plugin.json` (the [Agent Plugins](https://agent-plugins.org/specification) manifest) and `.agents/plugins/marketplace.json`. Both discover skills in `skills/`.
+
+### The completion gate
+
+The plugin registers three hooks in [`hooks/hooks.json`](../hooks/hooks.json): `UserPromptSubmit`, `PostToolUse` and `Stop`. They run `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/completion_gate.py"`. **The gate is off by default:** the hooks do nothing unless `ANDY_COMPLETION_GATE` is `on`, `1`, `true` or `yes` in the environment the host starts them from. When it is on, in a turn that used one of the plugin's skills, the `Stop` hook checks the final answer against that skill's answer contract. Five skills have one (`fact-checking-drafts`, `reviewing-code-security`, `running-engineering-quality-gate`, `assessing-change-test-adequacy` and `auditing-search-and-conversion-visibility`); for any other skill there is nothing to check, and the hook says the answer was NOT checked. If the answer fails, the hook returns a block decision, and the host makes the agent correct it. After two blocks in one turn, the turn ends with a message that the answer was not accepted. If the gate cannot check, it says the answer was NOT checked instead of blocking. What the gate checks and does not check: [Checks and Enforcement](enforcement.md#completion-gate-hook).
+
+- **Turn it on:** start the host with `ANDY_COMPLETION_GATE=on` in its environment, for example `ANDY_COMPLETION_GATE=on claude`. The hooks can only see the environment the host was started with, so a change takes effect when you start the host again; a variable exported in your shell profile turns the gate on in every session. Whether a host passes the variable to plugin hooks in every setup is not verified.
+- **Claude Code:** plugin hooks are active while the plugin is enabled. They do not run under `--bare`, or when managed settings set `allowManagedHooksOnly`. `/hooks` lists them.
+- **Codex:** hooks that are not managed run only after you review and trust them. Run `/hooks` in a session and trust the plugin's three hooks. Installing the plugin does not trust them.
+- **Turn it off:** start the host again with `ANDY_COMPLETION_GATE` unset or set to any other value (remove it from your shell profile if you set it there), or disable the plugin. The skills that have a CHECKS step still run it.
+- **Standalone skills** (gh skill, manual copy, ZIP) have no hooks. A skill with an answer contract bundles the same `check_answer.py`, and the agent runs it in the skill's CHECKS step.
 
 ### Manual copy
 
@@ -116,12 +130,16 @@ The latest URL follows the release that GitHub marks as **Latest**, so it can re
 Install a downloaded skill in Claude Code or Codex by extracting its folder into a skills directory:
 
 ```sh
-curl -fLO https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/reviewing-website-seo.zip
+tmp=$(mktemp -d)
+curl -fL -o "$tmp/reviewing-website-seo.zip" https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/reviewing-website-seo.zip
 mkdir -p .claude/skills          # Codex: .agents/skills
-unzip reviewing-website-seo.zip -d .claude/skills/
+unzip "$tmp/reviewing-website-seo.zip" -d .claude/skills/
+rm -r "$tmp"
 ```
 
-**Claude.ai:** the archive already has the layout Claude.ai asks for, with the skill folder at the root of the ZIP. Skills need code execution to be turned on (Settings › Capabilities). Then open **Customize › Skills**, select **+**, **Create skill**, **Upload a skill**, and choose the archive. See [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) for plan requirements. Claude's [custom skills guide](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) lists a 200-character limit for the description, and every skill here stays within it. Uploading these archives to Claude.ai has not been tested.
+The archive is downloaded outside the project, so it does not become a file of your project.
+
+**Claude.ai:** the archive already has the layout Claude.ai asks for, with the skill folder at the root of the ZIP. Skills need code execution to be turned on (Settings › Capabilities). Then open **Customize › Skills**, select **+**, **Create skill**, **Upload a skill**, and choose the archive. See [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) for plan requirements. Claude's [custom skills guide](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) allows descriptions of up to 1,024 characters; every skill here stays within 200. Uploading these archives to Claude.ai has not been tested.
 
 The **Source code (zip)** file that GitHub adds to every release is the whole repository, not a skill: do not upload it.
 
@@ -141,9 +159,9 @@ Each rule's entry in [`rules/README.md`](../rules/README.md) has an **Install** 
 | Host | Destination | Run in | Loaded |
 |---|---|---|---|
 | Claude Code | `.claude/rules/<rule>.md` (recommended) | Project root | In this project, at session start |
-| Claude Code | `~/.claude/rules/<rule>.md` | Any folder | In all your projects, at session start |
+| Claude Code | `~/.claude/rules/<rule>.md` (`$CLAUDE_CONFIG_DIR/rules/` when it is set) | Any folder | In all your projects, at session start |
 | Claude Code | Marked block at the end of `./CLAUDE.md` | Project root | In this project, at session start |
-| Claude Code | Marked block at the end of `~/.claude/CLAUDE.md` | Any folder | In all your projects, at session start |
+| Claude Code | Marked block at the end of `~/.claude/CLAUDE.md` (`$CLAUDE_CONFIG_DIR/CLAUDE.md` when it is set) | Any folder | In all your projects, at session start |
 | Codex | Marked block at the end of `AGENTS.md`, or of `AGENTS.override.md` when it is not empty | Project root | In this project, at session start |
 | Codex | Marked block at the end of `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`), or of the non-empty `AGENTS.override.md` there | Any folder | In all your projects, at session start |
 
@@ -173,10 +191,16 @@ Claude Code reads `AGENTS.md` only when the folder and its parents have no `CLAU
 
 ### Update or remove a rule
 
-Running an install command again never changes an installed rule: it prints `Already installed`, or `Kept your version` for a rule file you edited.
+Running an install command again never changes an installed rule: it prints `Already installed`, or `Kept your version` for a rule file that differs from this release, because you edited it or it came from an older release. A `CLAUDE.md` or `AGENTS.md` that holds the rule's BEGIN line without its END line gives `Incomplete install` and exit 1, and is left unchanged: remove the partial block, then run the command again.
 
-- **See what changed:** `curl -fsSL https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md | diff .claude/rules/preserve-task-scope.md -`
-- **Rule file:** to take the new version, delete or rename your file, then run the install command again. To keep your edits, merge the changes into your file by hand.
+- **See what changed,** rule file: `curl -fsSL https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md | diff .claude/rules/preserve-task-scope.md -`
+- **See what changed,** marked block (here in `AGENTS.md`):
+
+  ```sh
+  curl -fsSL https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md > /tmp/preserve-task-scope.md
+  sed -n '/<!-- BEGIN library instruction: preserve-task-scope -->/,/<!-- END library instruction: preserve-task-scope -->/p' AGENTS.md | sed '1d;$d' | diff - /tmp/preserve-task-scope.md
+  ```
+- **Rule file:** to take the new version, delete your file or move it out of `.claude/rules/` (every `.md` file there loads, whatever its name), then run the install command again. To keep your edits, merge the changes into your file by hand.
 - **Marked block:** delete the lines from `<!-- BEGIN library instruction: <rule> -->` to `<!-- END library instruction: <rule> -->`, then run the install command again. The command appends the new version at the end of the file.
 - **Remove:** delete the rule file, or the block with its two markers.
 
@@ -186,14 +210,16 @@ The markers are the ones the Andy Agent Lab website uses, so these commands reco
 
 Each release has every rule as `<rule>.md`: `https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/<rule>.md`, or `https://github.com/Tamarper63/andy-agent-skills/releases/download/<tag>/<rule>.md` for a specific release.
 
-- **Claude Code rules directory:** copy the file into `.claude/rules/` (project) or `~/.claude/rules/` (all projects). All `.md` files there are discovered recursively. User-level rules load before project rules, and neither set overrides the other.
+- **Claude Code rules directory:** copy the file into `.claude/rules/` (project) or `~/.claude/rules/` (all projects; `$CLAUDE_CONFIG_DIR/rules/` when it is set). All `.md` files there are discovered recursively. User-level rules load before project rules, and neither set overrides the other.
 - **Claude Code `CLAUDE.md`:** paste the text into `./CLAUDE.md`, `./.claude/CLAUDE.md` or `~/.claude/CLAUDE.md`. Or import the file with `@path/to/rule.md`: relative paths resolve from the importing file, and imports from outside the working directory ask for approval the first time. A plain Markdown link is not documented as loading the linked file; only `@` imports are.
 - **Codex:** append the text to `AGENTS.md` in the project, or to `~/.codex/AGENTS.md` (`$CODEX_HOME/AGENTS.md` when it is set). A non-empty `AGENTS.override.md` at the same level is read instead of `AGENTS.md`. Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default.
 - **Other assistants:** paste the rule text into the custom-instruction or project-instruction field, or at the start of a conversation.
 
 ## Profiles
 
-A profile lists rules that are installed together. Run the install command for each rule it lists, to the same destination, in the stated order. See [Profiles](../profiles/README.md).
+A profile lists rules that are installed together, in a stated order. To apply one, run the install command of each rule it lists, in that order and to the same destination, or paste the rule texts in that order. Each profile page gives these steps for Claude Code, Codex and chat under **Apply by hand** ([Profiles](../profiles/README.md#apply-a-profile)). Profiles combine under one rule: exactly one evidence policy may be active, artifacts only or authoritative sources ([One evidence policy at a time](../profiles/README.md#choosing-a-profile)). To remove a profile, remove each of its rules ([Update or remove a rule](#update-or-remove-a-rule)).
+
+Nothing in this repository installs, tracks or removes a profile as a unit, and a profile changes no host settings. An Andy profile is not a Codex profile: a Codex profile (`codex --profile <name>`) layers configuration settings, such as the model or approvals, over `config.toml`.
 
 ## Prompt templates
 
@@ -416,7 +442,7 @@ wc -l < "$ISO/expected-<tag>.txt"; sort "$ISO/expected-<tag>.txt" | uniq -d   # 
 
 #### Steps
 
-1. **Clean checkout:** clone the repository into an empty folder. Run `pip install -r scripts/requirements.txt`, then `python scripts/validate_skills.py`, `python scripts/check_distribution.py` and `python -m unittest discover -s tests`. All must pass. `check_distribution.py` and two of the tests need Git.
+1. **Clean checkout:** clone the repository into an empty folder. Run `python -m pip install --group dev` (pip 25.1 or later), then `python scripts/validate_skills.py`, `python scripts/check_distribution.py` and `python -m unittest discover -s tests`. All must pass. `check_distribution.py` and the tests in `test_check_distribution.py` and `test_change_inventory.py` need Git.
 2. **One skill:** in a new repository `$ISO/one`, run `gh skill install Tamarper63/andy-agent-skills optimize-existing-ui-ux --agent claude-code --scope project`. Expect `.claude/skills/optimize-existing-ui-ux/` with `SKILL.md`, `references/formal-ui-ux-sources.md` and `agents/openai.yaml`.
 3. **Supporting files, both hosts:** in `$ISO/one`, install `reviewing-website-seo` with `--agent claude-code` and with `--agent codex`, both `--scope project`. Expect `references/input-and-evidence.md`, `references/review-domains.md` and `agents/openai.yaml` under both `.claude/skills/reviewing-website-seo/` and `.agents/skills/reviewing-website-seo/`.
 4. **All skills once:** in a new repository `$ISO/all`, run `gh skill install Tamarper63/andy-agent-skills --all --agent claude-code --scope project`. Then `gh skill list --dir "$PWD/.claude/skills" --json skillName --jq '.[].skillName' | sort | diff - "$ISO/expected-<tag>.txt"` must print nothing.

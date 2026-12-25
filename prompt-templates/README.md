@@ -19,7 +19,7 @@ To apply a standing rule with a template, such as [No Simulation / No Fabricatio
 
 ## Catalog
 
-Each template is now also available as a [skill](../skills/README.md), which the agent loads when a task matches it, with no placeholders to fill in. The templates remain available for now.
+Seven templates have a related [skill](../skills/README.md) for the same task, which the agent loads when a task matches it, with no placeholders to fill in. A skill defines its own procedure and report, so its result can differ from the template's.
 
 | Template | Purpose | Skill |
 |---|---|---|

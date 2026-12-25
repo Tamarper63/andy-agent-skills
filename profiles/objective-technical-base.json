@@ -1,0 +1,16 @@
+{
+  "format": "andy-agent-skills/profile",
+  "format_version": 1,
+  "id": "objective-technical-base",
+  "title": "Objective Technical (shared base)",
+  "installable": false,
+  "extends": null,
+  "components": [
+    "instruction-hierarchy-and-evidence-boundary",
+    "no-simulation-no-fabrication",
+    "objective-technical-register"
+  ],
+  "evidence_policy": null,
+  "compatible_skills": [],
+  "known_issues": []
+}

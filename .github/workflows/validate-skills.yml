@@ -22,9 +22,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          # pip 25.1 or later installs dependency groups from pyproject.toml.
+          pip-version: "26.2"
 
       - name: Install the validation dependencies
-        run: pip install -r scripts/requirements.txt
+        run: python -m pip install --group dev
 
       - name: Validate every skill against the Agent Skills specification
         run: python scripts/validate_skills.py
@@ -48,3 +50,29 @@ jobs:
           python scripts/package_skills.py build --output "$RUNNER_TEMP/release-files"
           git ls-files -z -- skills rules prompt-templates > "$RUNNER_TEMP/source-files"
           python scripts/package_skills.py verify --output "$RUNNER_TEMP/release-files" --expected-files "$RUNNER_TEMP/source-files"
+
+  runtime-python-3-9:
+    # The scripts bundled in skills, the shared tools and the hook support Python 3.9 with the standard
+    # library only (docs/compatibility.md). This job runs their tests there, without the dev dependencies.
+    # The tests of the development scripts (validation, catalog, distribution, evals, strict JSON) need
+    # Python 3.11 and the dev group, so they run only in the job above.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.9"
+
+      - name: Run the tests of the shipped scripts with Python 3.9 and no extra packages
+        run: |
+          set -eu
+          dev=" test_check_distribution test_strict_json test_build_skill_catalog test_evals test_validate_skills "
+          modules=""
+          for file in tests/test_*.py; do
+            module=$(basename "$file" .py)
+            case "$dev" in *" $module "*) ;; *) modules="$modules $module" ;; esac
+          done
+          cd tests && python -m unittest -v $modules

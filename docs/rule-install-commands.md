@@ -7,8 +7,9 @@ Each command installs one rule from [`rules/`](../rules/README.md) for Claude Co
 What every command does:
 
 - It downloads only that rule, `<rule>.md`, from the [latest release](https://github.com/Tamarper63/andy-agent-skills/releases/latest) of Tamarper63/andy-agent-skills, into a temporary file. If the download fails or is empty, it changes nothing and prints `Download failed: nothing was changed.`
-- **Rule file** (Claude Code `.claude/rules/`): it creates the file. It never replaces an existing file. An identical file prints `Already installed`; a different one is kept and reported as `Kept your version: … differs from the download and was not changed.`
-- **CLAUDE.md and AGENTS.md:** it appends the rule between `<!-- BEGIN library instruction: <rule> -->` and `<!-- END library instruction: <rule> -->`, creating the file if needed and keeping everything already in it. If the BEGIN marker is already present, it prints `Already installed` and adds nothing. These are the markers the Andy Agent Lab website uses, so a rule installed from the website is recognized here, and the reverse.
+- **Rule file** (Claude Code `.claude/rules/`): it creates the file. It never replaces an existing file. An identical file prints `Already installed`; a different one, edited by you or from an older release, is kept and reported as `Kept your version: … differs from this release (your edits, or an older version) and was not changed.`
+- **CLAUDE.md and AGENTS.md:** it appends the rule between `<!-- BEGIN library instruction: <rule> -->` and `<!-- END library instruction: <rule> -->`, creating the file if needed and keeping everything already in it. If the rule's BEGIN marker is already there with an END marker after it, it prints `Already installed` and adds nothing; a BEGIN marker without an END marker after it is reported as `Incomplete install`, the file is left unchanged and the command fails. These are the markers the Andy Agent Lab website uses, so a rule installed from the website is recognized here, and the reverse.
+- **Claude Code, all your projects:** the commands write into `$CLAUDE_CONFIG_DIR` when that variable is set and not empty in the shell that runs them, and into `~/.claude` otherwise, the folders Claude Code reads user instructions from ([memory](https://code.claude.com/docs/en/memory)). If you set `CLAUDE_CONFIG_DIR` only in a Claude Code settings file, set it in the shell too before you run the command.
 - **Codex:** when `AGENTS.override.md` in the target folder is not empty, Codex reads it instead of `AGENTS.md`, so the command appends there. The all-projects command uses `$CODEX_HOME` when it is set.
 
 How to choose a destination, check that a rule loaded, and update or remove it: [Installation › Rules](installation.md#rules).
@@ -49,7 +50,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -76,12 +77,17 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -101,12 +107,12 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/analyze-before-answering.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/analyze-before-answering.md` (default `~/.claude/rules/analyze-before-answering.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
-  dest="$HOME/.claude/rules/analyze-before-answering.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/analyze-before-answering.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -114,7 +120,7 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -140,7 +146,12 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -150,8 +161,8 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -172,26 +183,32 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/analyze-before-answering.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: analyze-before-answering -->'
   end='<!-- END library instruction: analyze-before-answering -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -223,14 +240,19 @@ Rule file: [`rules/analyze-before-answering.md`](../rules/analyze-before-answeri
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -269,7 +291,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -296,12 +318,17 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -321,12 +348,12 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/cited-authoritative-sources.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/cited-authoritative-sources.md` (default `~/.claude/rules/cited-authoritative-sources.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
-  dest="$HOME/.claude/rules/cited-authoritative-sources.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/cited-authoritative-sources.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -334,7 +361,7 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -360,7 +387,12 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -370,8 +402,8 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -392,26 +424,32 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/cited-authoritative-sources.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: cited-authoritative-sources -->'
   end='<!-- END library instruction: cited-authoritative-sources -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -443,14 +481,19 @@ Rule file: [`rules/cited-authoritative-sources.md`](../rules/cited-authoritative
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -489,7 +532,7 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -516,12 +559,17 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -541,12 +589,12 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/confidence-score.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/confidence-score.md` (default `~/.claude/rules/confidence-score.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
-  dest="$HOME/.claude/rules/confidence-score.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/confidence-score.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -554,7 +602,7 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -580,7 +628,12 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -590,8 +643,8 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -612,26 +665,32 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/confidence-score.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: confidence-score -->'
   end='<!-- END library instruction: confidence-score -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -663,14 +722,19 @@ Rule file: [`rules/confidence-score.md`](../rules/confidence-score.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -709,7 +773,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -736,12 +800,17 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -761,12 +830,12 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/deep-search.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/deep-search.md` (default `~/.claude/rules/deep-search.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
-  dest="$HOME/.claude/rules/deep-search.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/deep-search.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -774,7 +843,7 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -800,7 +869,12 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -810,8 +884,8 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -832,26 +906,32 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/deep-search.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: deep-search -->'
   end='<!-- END library instruction: deep-search -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -883,14 +963,19 @@ Rule file: [`rules/deep-search.md`](../rules/deep-search.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -929,7 +1014,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -956,12 +1041,17 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -981,12 +1071,12 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/do-not-confirm-without-evidence.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/do-not-confirm-without-evidence.md` (default `~/.claude/rules/do-not-confirm-without-evidence.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
-  dest="$HOME/.claude/rules/do-not-confirm-without-evidence.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/do-not-confirm-without-evidence.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -994,7 +1084,7 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1020,7 +1110,12 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -1030,8 +1125,8 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1052,26 +1147,32 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/do-not-confirm-without-evidence.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: do-not-confirm-without-evidence -->'
   end='<!-- END library instruction: do-not-confirm-without-evidence -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1103,14 +1204,19 @@ Rule file: [`rules/do-not-confirm-without-evidence.md`](../rules/do-not-confirm-
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1151,7 +1257,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1178,12 +1284,17 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -1203,12 +1314,12 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/evidence-gated-academic-mode.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/evidence-gated-academic-mode.md` (default `~/.claude/rules/evidence-gated-academic-mode.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
-  dest="$HOME/.claude/rules/evidence-gated-academic-mode.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/evidence-gated-academic-mode.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -1216,7 +1327,7 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1242,7 +1353,12 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -1252,8 +1368,8 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1274,26 +1390,32 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/evidence-gated-academic-mode.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: evidence-gated-academic-mode -->'
   end='<!-- END library instruction: evidence-gated-academic-mode -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1325,14 +1447,19 @@ Rule file: [`rules/evidence-gated-academic-mode.md`](../rules/evidence-gated-aca
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1371,7 +1498,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1398,12 +1525,17 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -1423,12 +1555,12 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/facts-only-artifacts-only.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/facts-only-artifacts-only.md` (default `~/.claude/rules/facts-only-artifacts-only.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
-  dest="$HOME/.claude/rules/facts-only-artifacts-only.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/facts-only-artifacts-only.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -1436,7 +1568,7 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1462,7 +1594,12 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -1472,8 +1609,8 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1494,26 +1631,32 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/facts-only-artifacts-only.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: facts-only-artifacts-only -->'
   end='<!-- END library instruction: facts-only-artifacts-only -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1545,14 +1688,19 @@ Rule file: [`rules/facts-only-artifacts-only.md`](../rules/facts-only-artifacts-
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1593,7 +1741,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1620,12 +1768,17 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -1645,12 +1798,12 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/instruction-hierarchy-and-evidence-boundary.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/instruction-hierarchy-and-evidence-boundary.md` (default `~/.claude/rules/instruction-hierarchy-and-evidence-boundary.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
-  dest="$HOME/.claude/rules/instruction-hierarchy-and-evidence-boundary.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/instruction-hierarchy-and-evidence-boundary.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -1658,7 +1811,7 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1684,7 +1837,12 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -1694,8 +1852,8 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1716,26 +1874,32 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/instruction-hierarchy-and-evidence-boundary.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: instruction-hierarchy-and-evidence-boundary -->'
   end='<!-- END library instruction: instruction-hierarchy-and-evidence-boundary -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1767,14 +1931,19 @@ Rule file: [`rules/instruction-hierarchy-and-evidence-boundary.md`](../rules/ins
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1813,7 +1982,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1840,12 +2009,17 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -1865,12 +2039,12 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/no-simulation-no-fabrication.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/no-simulation-no-fabrication.md` (default `~/.claude/rules/no-simulation-no-fabrication.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
-  dest="$HOME/.claude/rules/no-simulation-no-fabrication.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/no-simulation-no-fabrication.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -1878,7 +2052,7 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -1904,7 +2078,12 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -1914,8 +2093,8 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1936,26 +2115,32 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/no-simulation-no-fabrication.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: no-simulation-no-fabrication -->'
   end='<!-- END library instruction: no-simulation-no-fabrication -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -1987,14 +2172,19 @@ Rule file: [`rules/no-simulation-no-fabrication.md`](../rules/no-simulation-no-f
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2033,7 +2223,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2060,12 +2250,17 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -2085,12 +2280,12 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/objective-technical-register.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/objective-technical-register.md` (default `~/.claude/rules/objective-technical-register.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
-  dest="$HOME/.claude/rules/objective-technical-register.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/objective-technical-register.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -2098,7 +2293,7 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2124,7 +2319,12 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -2134,8 +2334,8 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2156,26 +2356,32 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/objective-technical-register.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: objective-technical-register -->'
   end='<!-- END library instruction: objective-technical-register -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2207,14 +2413,19 @@ Rule file: [`rules/objective-technical-register.md`](../rules/objective-technica
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2253,7 +2464,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2280,12 +2491,17 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -2305,12 +2521,12 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/preserve-task-scope.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/preserve-task-scope.md` (default `~/.claude/rules/preserve-task-scope.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
-  dest="$HOME/.claude/rules/preserve-task-scope.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/preserve-task-scope.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -2318,7 +2534,7 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2344,7 +2560,12 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -2354,8 +2575,8 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2376,26 +2597,32 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: preserve-task-scope -->'
   end='<!-- END library instruction: preserve-task-scope -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2427,14 +2654,19 @@ Rule file: [`rules/preserve-task-scope.md`](../rules/preserve-task-scope.md)
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2473,7 +2705,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2500,12 +2732,17 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -2525,12 +2762,12 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/read-all-provided-artifacts-first.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/read-all-provided-artifacts-first.md` (default `~/.claude/rules/read-all-provided-artifacts-first.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
-  dest="$HOME/.claude/rules/read-all-provided-artifacts-first.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/read-all-provided-artifacts-first.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -2538,7 +2775,7 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2564,7 +2801,12 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -2574,8 +2816,8 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2596,26 +2838,32 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/read-all-provided-artifacts-first.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: read-all-provided-artifacts-first -->'
   end='<!-- END library instruction: read-all-provided-artifacts-first -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2647,14 +2895,19 @@ Rule file: [`rules/read-all-provided-artifacts-first.md`](../rules/read-all-prov
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2693,7 +2946,7 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2720,12 +2973,17 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -2745,12 +3003,12 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/rtl-ltr-bidi-safe-hebrew-output.md` (default `~/.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
-  dest="$HOME/.claude/rules/rtl-ltr-bidi-safe-hebrew-output.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/rtl-ltr-bidi-safe-hebrew-output.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -2758,7 +3016,7 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2784,7 +3042,12 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -2794,8 +3057,8 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2816,26 +3079,32 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/rtl-ltr-bidi-safe-hebrew-output.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
   end='<!-- END library instruction: rtl-ltr-bidi-safe-hebrew-output -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2867,14 +3136,19 @@ Rule file: [`rules/rtl-ltr-bidi-safe-hebrew-output.md`](../rules/rtl-ltr-bidi-sa
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -2913,7 +3187,7 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -2940,12 +3214,17 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\n' "$begin"
         cat "$tmp"
@@ -2965,12 +3244,12 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 <details>
 <summary>Other destinations: all your projects, or CLAUDE.md</summary>
 
-**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `~/.claude/rules/structured-copy-paste-ready-output.md`.
+**Claude Code, all your projects, rule file.** Run in: any folder. Writes: `$CLAUDE_CONFIG_DIR/rules/structured-copy-paste-ready-output.md` (default `~/.claude/rules/structured-copy-paste-ready-output.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
-  dest="$HOME/.claude/rules/structured-copy-paste-ready-output.md"
+  dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/structured-copy-paste-ready-output.md"
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
@@ -2978,7 +3257,7 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -3004,7 +3283,12 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -3014,8 +3298,8 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -3036,26 +3320,32 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
 )
 ```
 
-**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `~/.claude/CLAUDE.md`.
+**Claude Code, all your projects, CLAUDE.md.** Run in: any folder. Writes: the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`).
 
 ```sh
 (
   url='https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/structured-copy-paste-ready-output.md'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  dest="$config/CLAUDE.md"
   begin='<!-- BEGIN library instruction: structured-copy-paste-ready-output -->'
   end='<!-- END library instruction: structured-copy-paste-ready-output -->'
   tmp="$(mktemp)" || exit 1
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"
@@ -3087,14 +3377,19 @@ Rule file: [`rules/structured-copy-paste-ready-output.md`](../rules/structured-c
   rc=0
   if curl -fsSL "$url" -o "$tmp" && [ -s "$tmp" ]; then
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
           {
             if [ -s "$dest" ]; then
-              if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-              echo
+              if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+              elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
             fi
             printf '%s\n' "$begin"
             cat "$tmp"

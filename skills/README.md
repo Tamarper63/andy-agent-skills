@@ -81,6 +81,20 @@ Use when the question is whether system structure is correct - layering, depende
 - **Access:** Requires read access to the code or design material: workspace files or pasted excerpts. No network access required. Does not modify files.
 - **Related:** [Checking Implementation Against Official Documentation](checking-implementation-against-docs/SKILL.md), [Reviewing Code Against Language and Framework Best Practices](reviewing-code-best-practices/SKILL.md), [Planning Behavior-Preserving Refactors](planning-behavior-preserving-refactors/SKILL.md)
 
+### [Running the Engineering Quality Gate](running-engineering-quality-gate/SKILL.md)
+
+Runs a focused engineering review as ordered steps: architecture boundaries, implementation against official documentation, or language and framework code quality, or architecture first and then one of the others as a separate pass. Each pass is performed by its specialist skill, whose report is kept unchanged; its findings are handed on as JSON. You receive one result with findings kept per pass (severity P0 to P2, file and line), every finding still open carried to the end, requests outside the gate routed to the review that answers them, the missing evidence as gap records and next actions.
+
+Runs a focused engineering quality gate - architecture, implementation against official docs or code quality, or architecture then one of them. Use for a gated, multi-pass code review.
+
+- **Limits:** Covers structure and implementation only; test coverage, regression risk, refactor planning, security, performance, UI/UX, SEO and analytics are routed, not answered. Its tool checks the handoff form, the cited lines and that no open or routed finding was dropped, and recomputes the result before delivery; it does not check that a finding is correct. Review only.
+- **Inputs:**
+  - Code or design to review: The project, module or files named in your request, located in the workspace, plus design notes or architecture rules when they exist.
+  - Question: Whether the structure is correct, whether the implementation follows official guidance, whether the code quality meets best practices, or two of these. The agent picks the route and says why.
+  - Official sources (conditional): For the implementation pass: documentation you supply, or web access to retrieve it; without either, that pass reports the missing sources.
+- **Access:** Requires read access to the code and the specialist skills reviewing-architecture-boundaries, checking-implementation-against-docs and reviewing-code-best-practices (those the route uses). Optional: web access for official documentation. The workflow tools need Python 3.9 or later with the standard library and a private working folder. Does not modify the reviewed files.
+- **Related:** [Reviewing Architecture and Boundaries](reviewing-architecture-boundaries/SKILL.md), [Checking Implementation Against Official Documentation](checking-implementation-against-docs/SKILL.md), [Reviewing Code Against Language and Framework Best Practices](reviewing-code-best-practices/SKILL.md), [Assessing Change Test Adequacy](assessing-change-test-adequacy/SKILL.md)
+
 ### [Planning Behavior-Preserving Refactors](planning-behavior-preserving-refactors/SKILL.md)
 
 Plans a small, staged refactor that improves code structure, readability or maintainability without changing what the code does from the outside. You receive the behavior to preserve, current structure issues, required and optional changes, behavior-change risks, the tests or checks to run, the missing evidence and a confidence rating.
@@ -120,6 +134,19 @@ Use when a beginner asks for code and needs the goal, missing context, and reque
 - **Access:** Works in the conversation or in a workspace. Conditional: writing the code into a file needs write access, and running a check needs a runtime or test command. Does not install dependencies unless you ask.
 - **Related:** [Generating Unit Tests](generating-unit-tests/SKILL.md), [Reviewing Code Against Language and Framework Best Practices](reviewing-code-best-practices/SKILL.md), [Do Not Confirm Without Evidence](../rules/do-not-confirm-without-evidence.md)
 
+### [Reviewing Code Security](reviewing-code-security/SKILL.md)
+
+Reviews source code, or a diff, for security weaknesses by reading the code: injection, cross-site scripting, authorization, request forgery, authentication, sessions and tokens, cryptography, transport security, file handling, unsafe deserialization, configuration, hard-coded secrets, data exposure, error handling and dependencies. Scripts list candidate sinks, untrusted sources, likely secrets and pinned dependencies; each candidate is either traced into a finding or dismissed with a quoted reason. You receive findings grouped by OWASP Top 10:2025 category and ordered by severity, each with a CWE id, an OWASP ASVS 5.0.0 ID, file and line, the quoted line, the path from the untrusted source to the sink, a confidence in exploitability and a fix, plus the dismissed candidates, the coverage of 17 review areas with gap records, and the dependency check status. A script checks the review ledger and renders the report, so an unaccounted candidate, an unquoted finding or a reproduced secret is refused.
+
+Reviews code or a diff for security flaws (injection, access control, secrets, crypto, dependencies) with CWE ids. Use before a merge or release decision or to triage scanner alerts; no verdict.
+
+- **Limits:** A static review: not a penetration test, not a compliance attestation and not a complete audit, and it never states that code is secure. Pattern scans find candidates, not every weakness; authorization and design weaknesses depend on reading the code. Never prints secret values. Does not run the application, send requests or change the reviewed code.
+- **Inputs:**
+  - Code to review: A folder, files or a repository, or a change: uncommitted changes, a branch or a diff file. Without a named target, the uncommitted changes, or the whole folder when there are none.
+  - Permission for the dependency lookup (optional): Your permission to send the project's package names and versions to osv.dev. Without it, the dependency vulnerability check is reported as a gap.
+- **Access:** Requires read access to the code and permission to run Python 3.9 or later (standard library) for the scanners and the ledger and answer checks; without execution, the checks are reported as not run. Optional: network access to api.osv.dev, used only with your permission. Does not modify the reviewed files.
+- **Related:** [Reviewing Code Against Language and Framework Best Practices](reviewing-code-best-practices/SKILL.md), [Reviewing Architecture and Boundaries](reviewing-architecture-boundaries/SKILL.md)
+
 ## Testing
 
 ### [Generating Unit Tests](generating-unit-tests/SKILL.md)
@@ -148,6 +175,20 @@ Use when asked whether existing tests adequately cover specified features, requi
   - Coverage output (optional): Coverage reports, logs or test results, when you have them.
 - **Access:** Requires read access to the tests and to the implementation or requirements they should cover: workspace files or pasted excerpts. Optional: running tests or coverage tools needs command-execution permission and happens only when you ask. Does not modify files.
 - **Related:** [Generating Unit Tests](generating-unit-tests/SKILL.md), [Reviewing Regression Risk](reviewing-regression-risk/SKILL.md)
+
+### [Assessing Change Test Adequacy](assessing-change-test-adequacy/SKILL.md)
+
+Checks whether a code or configuration change is protected by tests, in ordered steps: a regression-risk review of the change first, then a test-coverage review of the behaviour behind each risk, then a test plan computed by a script from the two reviews. You receive the regression risks with evidence, the coverage status of each one, required test additions (high or medium risk that is weakly covered or not covered), optional improvements, risks the coverage review did not answer, evidence gaps and a confidence score. Writes the missing tests only when you ask.
+
+Assesses whether a code or config change is protected by tests - regression risk, then coverage of each risk, then a deterministic test plan. Use after a diff or PR; writes tests only on request.
+
+- **Limits:** Covers the testing impact of one identified change. Severity and coverage labels come from the two specialist reviews; the script only sorts them into the plan and refuses inconsistent input. Does not change product code; tests are written only on request, through the unit-test skill.
+- **Inputs:**
+  - The change: A diff, commit, pull request, changed files or a description. Without one, the agent uses the uncommitted changes or the current branch's changes and says which.
+  - Test evidence (optional): Coverage output, test logs or known regression-sensitive paths, in addition to the tests in the workspace.
+  - Write the tests (optional): Ask for it to add the required tests and run them after the assessment.
+- **Access:** Requires read access to the change and the workspace, and the specialist skills reviewing-regression-risk and reviewing-test-coverage (generating-unit-tests only for writing tests). The workflow tools need Python 3.9 or later with the standard library and a private working folder. Writing tests needs write access and a way to run the project's test command.
+- **Related:** [Reviewing Regression Risk](reviewing-regression-risk/SKILL.md), [Reviewing Test Coverage](reviewing-test-coverage/SKILL.md), [Generating Unit Tests](generating-unit-tests/SKILL.md), [Running the Engineering Quality Gate](running-engineering-quality-gate/SKILL.md)
 
 ## Website & UX
 
@@ -237,6 +278,21 @@ Use when checking whether a site or app's key user actions and conversion funnel
   - Collection evidence (optional): DebugView or Realtime screenshots, network logs, or GA4 export rows, and whether enhanced measurement is on.
 - **Access:** Requires read access to the tracking code or material. Optional: web access to Google's GA4 documentation, opened before recommending event names; without it, the recommendations rest on the bundled baseline and are marked for checking. Does not modify files or GA4 settings.
 - **Related:** [Reviewing Website SEO](reviewing-website-seo/SKILL.md), [Reviewing UI/UX](reviewing-ui-ux/SKILL.md), [Checking Implementation Against Official Documentation](checking-implementation-against-docs/SKILL.md)
+
+### [Auditing Search and Conversion Visibility](auditing-search-and-conversion-visibility/SKILL.md)
+
+Follows a site's funnel from search to conversion in four layers that stay separate: whether each page can be found by search (page signals), whether the code tracks the step's event, whether the event was observed in a captured session (HAR or DebugView) and what GA4 reported (an export). You receive a table per funnel step with the value and evidence source of each layer, the mismatches between layers (tracked but never observed, observed but not in code, reported conversions without an observed event), SEO findings, tracking findings and the evidence gaps.
+
+Audits a site funnel from search to conversion in four layers - discoverability, tracking code, observed events, reported conversions - joined per step. Use for SEO plus GA4 visibility reviews.
+
+- **Limits:** Reports readiness and evidence gaps, never rankings, indexing status, traffic or revenue. A layer without evidence is reported as UNAVAILABLE; the others keep their results. Page signals show indexability, not indexing; code shows implementation, not collection. Review only: no changes to pages, tags or GA4 settings.
+- **Inputs:**
+  - Site material: The site's files, templates or repository; a live URL works through the SEO skill's evidence rules.
+  - Collection evidence (optional): A HAR recording, DebugView export or network log of a session through the funnel.
+  - GA4 report export (optional): An events export as CSV, for the reported layer.
+  - Funnel (optional): The steps that matter, such as landing, pricing, sign-up and purchase. Without it, the agent derives the funnel from the site and states it.
+- **Access:** Requires read access to the site material and the specialist skills reviewing-website-seo and auditing-ga4-funnel-tracking. Optional: web access for official SEO and GA4 documentation. The workflow tools need Python 3.9 or later with the standard library and a private working folder. Does not modify files or settings.
+- **Related:** [Reviewing Website SEO](reviewing-website-seo/SKILL.md), [Auditing GA4 Event and Funnel Tracking](auditing-ga4-funnel-tracking/SKILL.md)
 
 ## Writing & Editing
 
@@ -350,6 +406,21 @@ Use when a question or claim depends on current public facts that may have chang
   - Source and citation requirements (optional): Sources to prefer or exclude, and how citations should appear.
 - **Access:** Requires web search and the ability to open result pages. Without browsing, it works only from public-source material you supply and says no live check was done, or reports BROWSING_UNAVAILABLE. Does not modify files.
 - **Related:** [Cited Authoritative Sources](../rules/cited-authoritative-sources.md), [Research a Topic](../prompt-templates/research-a-topic.md)
+
+### [Fact-Checking Drafts](fact-checking-drafts/SKILL.md)
+
+Checks the factual claims of a draft one by one before you publish or reuse it. Each claim gets a narrow verification question, answered from the permitted evidence without leaning on the draft's wording, and a status: Supported, Incorrect, Incomplete, Disputed, Unclear or Not verified. You receive a report with the evidence, locator and short quote for each claim, a gap record for every claim that could not be settled, proposed corrections only when you ask for them, and an overall result computed from the core claims. A local tool checks that every quote occurs at its cited lines or pages and that the report was not edited after the check.
+
+Checks the claims in a supplied draft one by one against a chosen evidence boundary, with citations. Use before publishing or when asked to fact-check a draft. Not for rewriting it.
+
+- **Limits:** Checks claims; does not rewrite the draft or edit its style. Evidence stays inside one boundary: the supplied material, authoritative sources, or web sources. Memory and the draft itself are never evidence. The tools check that quotes and locators match the sources, not that a quote supports the claim or that every claim was extracted. If you ask for an overall verdict and a core claim cannot be verified, the answer is INSUFFICIENT_EVIDENCE with gap records only.
+- **Inputs:**
+  - Draft: Pasted text or a file in the workspace. A pasted draft is saved to a private working file before the check.
+  - Evidence (conditional): The files, documents or authoritative sources the claims must be checked against. Without supplied evidence, the check needs web access, or the unsupported claims are reported as gaps.
+  - Evidence boundary (optional): Only the supplied material, authoritative sources, or web search. The agent infers it from your request and asks only when the choice would change the result.
+  - Request options (optional): An overall verdict instead of a claim-by-claim report, proposed corrections, academic mode (VERIFIED, NOT VERIFIED, CONFIDENCE, NEXT STEPS), and the report language.
+- **Access:** Requires read access to the draft and the evidence. Optional: web search and page access for the authoritative and web boundaries; without them, only supplied sources are used and BROWSING_UNAVAILABLE is recorded. Automated checks use Python 3.9 or later with the standard library and a private working folder; without Python, the report says the mechanical checks did not run. Does not modify the draft or the sources.
+- **Related:** [Verifying Current Facts With Web Search](verifying-facts-with-web-search/SKILL.md), [Reviewing Academic Article Drafts](reviewing-academic-article-drafts/SKILL.md), [Facts-Only: Artifacts Only](../rules/facts-only-artifacts-only.md), [Cited Authoritative Sources](../rules/cited-authoritative-sources.md), [Evidence-Gated Academic Mode](../rules/evidence-gated-academic-mode.md)
 
 ### [Researching a Topic](researching-a-topic/SKILL.md)
 

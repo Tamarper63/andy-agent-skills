@@ -78,14 +78,25 @@ DOWNLOAD_CLOSE = """\
 APPEND_BLOCK = """\
       {
         if [ -s "$dest" ]; then
-          if [ -n "$(tail -c 1 "$dest")" ]; then echo; fi
-          echo
+          if [ -n "$(tail -c 1 "$dest")" ]; then echo; echo
+          elif [ -n "$(tail -n 1 "$dest")" ]; then echo; fi
         fi
         printf '%s\\n' "$begin"
         cat "$tmp"
         if [ -n "$(tail -c 1 "$tmp")" ]; then echo; fi
         printf '%s\\n' "$end"
       } >> "$dest" && echo "Installed in: $dest" || rc=1"""
+
+
+# A destination that has the rule's BEGIN marker is installed only when an END marker follows it. A BEGIN
+# marker alone (an interrupted or hand-edited install) is reported, and the file is left as it is.
+INSTALLED_CHECK = """\
+      if awk -v b="$begin" -v e="$end" 'index($0, b) { f = 1; next } f && index($0, e) { ok = 1 } END { exit !ok }' "$dest"; then
+        echo "Already installed: $dest"
+      else
+        echo "Incomplete install: $dest has the BEGIN marker of this rule but no END marker after it. Nothing was changed: remove the partial block, then run this command again." >&2
+        rc=1
+      fi"""
 
 
 def indent(text: str, levels: int) -> str:
@@ -109,7 +120,7 @@ def rule_file_command(url: str, dest_line: str) -> str:
       if cmp -s "$tmp" "$dest"; then
         echo "Already installed: $dest"
       else
-        echo "Kept your version: $dest differs from the download and was not changed."
+        echo "Kept your version: $dest differs from this release (your edits, or an older version) and was not changed."
       fi
     else
       mkdir -p "$(dirname "$dest")" && cat "$tmp" > "$dest" && echo "Installed: $dest" || rc=1
@@ -124,7 +135,7 @@ def claude_md_project_command(url: str, slug: str) -> str:
 {markers(slug)}
 {DOWNLOAD_OPEN}
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+{INSTALLED_CHECK}
     else
       import=''
       if [ ! -e "$dest" ] && [ ! -e .claude/CLAUDE.md ] && [ ! -e CLAUDE.local.md ] && [ -f AGENTS.md ]; then
@@ -144,13 +155,14 @@ def claude_md_project_command(url: str, slug: str) -> str:
 def claude_md_user_command(url: str, slug: str) -> str:
     return f"""(
   url='{url}'
-  dest="$HOME/.claude/CLAUDE.md"
+  config="${{CLAUDE_CONFIG_DIR:-$HOME/.claude}}"
+  dest="$config/CLAUDE.md"
 {markers(slug)}
 {DOWNLOAD_OPEN}
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+{INSTALLED_CHECK}
     else
-      mkdir -p "$HOME/.claude" || rc=1
+      mkdir -p "$config" || rc=1
       if [ "$rc" = 0 ]; then
 {indent(APPEND_BLOCK, 2)}
       fi
@@ -166,7 +178,7 @@ def codex_project_command(url: str, slug: str) -> str:
 {markers(slug)}
 {DOWNLOAD_OPEN}
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+{INSTALLED_CHECK}
     else
 {APPEND_BLOCK}
     fi
@@ -182,7 +194,7 @@ def codex_user_command(url: str, slug: str) -> str:
 {markers(slug)}
 {DOWNLOAD_OPEN}
     if [ -f "$dest" ] && grep -qF -- "$begin" "$dest"; then
-      echo "Already installed: $dest"
+{INSTALLED_CHECK}
     else
       mkdir -p "$home" || rc=1
       if [ "$rc" = 0 ]; then
@@ -201,7 +213,7 @@ class Destination:
     scope: str       # "project" (run in the project root) or "user" (all the user's projects)
     target: str      # "rule-file", "claude-md" or "agents-md": what kind of file is written
     run_in: str      # "project-root" or "any-folder": where the command must be run
-    destination: str  # the file written in the default case, `~` for the home folder
+    destination: str  # the file written in the default case (no CLAUDE_CONFIG_DIR or CODEX_HOME), `~` for home
     label: str       # the page: the command's heading
     writes: str      # the page: what the command writes, in Markdown
     collapsed: bool  # the page: listed under "Other destinations"
@@ -223,8 +235,9 @@ DESTINATIONS = (
         codex_project_command),
     Destination(
         "claude-code", "user", "rule-file", "any-folder", "~/.claude/rules/{slug}.md",
-        "Claude Code, all your projects, rule file", "`~/.claude/rules/{slug}.md`", True,
-        lambda url, slug: rule_file_command(url, f'  dest="$HOME/.claude/rules/{slug}.md"')),
+        "Claude Code, all your projects, rule file",
+        "`$CLAUDE_CONFIG_DIR/rules/{slug}.md` (default `~/.claude/rules/{slug}.md`)", True,
+        lambda url, slug: rule_file_command(url, f'  dest="${{CLAUDE_CONFIG_DIR:-$HOME/.claude}}/rules/{slug}.md"')),
     Destination(
         "claude-code", "project", "claude-md", "project-root", "./CLAUDE.md",
         "Claude Code, this project, CLAUDE.md",
@@ -233,7 +246,8 @@ DESTINATIONS = (
         claude_md_project_command),
     Destination(
         "claude-code", "user", "claude-md", "any-folder", "~/.claude/CLAUDE.md",
-        "Claude Code, all your projects, CLAUDE.md", "the end of `~/.claude/CLAUDE.md`", True,
+        "Claude Code, all your projects, CLAUDE.md",
+        "the end of `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude/CLAUDE.md`)", True,
         claude_md_user_command),
     Destination(
         "codex", "user", "agents-md", "any-folder", "~/.codex/AGENTS.md",
@@ -315,8 +329,9 @@ Each command installs one rule from [`rules/`](../rules/README.md) for Claude Co
 What every command does:
 
 - It downloads only that rule, `<rule>.md`, from the [latest release](https://github.com/{repo}/releases/latest) of {repo}, into a temporary file. If the download fails or is empty, it changes nothing and prints `Download failed: nothing was changed.`
-- **Rule file** (Claude Code `.claude/rules/`): it creates the file. It never replaces an existing file. An identical file prints `Already installed`; a different one is kept and reported as `Kept your version: … differs from the download and was not changed.`
-- **CLAUDE.md and AGENTS.md:** it appends the rule between `<!-- BEGIN library instruction: <rule> -->` and `<!-- END library instruction: <rule> -->`, creating the file if needed and keeping everything already in it. If the BEGIN marker is already present, it prints `Already installed` and adds nothing. These are the markers the Andy Agent Lab website uses, so a rule installed from the website is recognized here, and the reverse.
+- **Rule file** (Claude Code `.claude/rules/`): it creates the file. It never replaces an existing file. An identical file prints `Already installed`; a different one, edited by you or from an older release, is kept and reported as `Kept your version: … differs from this release (your edits, or an older version) and was not changed.`
+- **CLAUDE.md and AGENTS.md:** it appends the rule between `<!-- BEGIN library instruction: <rule> -->` and `<!-- END library instruction: <rule> -->`, creating the file if needed and keeping everything already in it. If the rule's BEGIN marker is already there with an END marker after it, it prints `Already installed` and adds nothing; a BEGIN marker without an END marker after it is reported as `Incomplete install`, the file is left unchanged and the command fails. These are the markers the Andy Agent Lab website uses, so a rule installed from the website is recognized here, and the reverse.
+- **Claude Code, all your projects:** the commands write into `$CLAUDE_CONFIG_DIR` when that variable is set and not empty in the shell that runs them, and into `~/.claude` otherwise, the folders Claude Code reads user instructions from ([memory](https://code.claude.com/docs/en/memory)). If you set `CLAUDE_CONFIG_DIR` only in a Claude Code settings file, set it in the shell too before you run the command.
 - **Codex:** when `AGENTS.override.md` in the target folder is not empty, Codex reads it instead of `AGENTS.md`, so the command appends there. The all-projects command uses `$CODEX_HOME` when it is set.
 
 How to choose a destination, check that a rule loaded, and update or remove it: [Installation › Rules](installation.md#rules).

@@ -1,0 +1,13 @@
+{
+  "format": "andy-agent-skills/answer-contract",
+  "format_version": 1,
+  "skill": "auditing-search-and-conversion-visibility",
+  "role": "workflow",
+  "specialists": ["reviewing-website-seo", "auditing-ga4-funnel-tracking"],
+  "confidence": "optional",
+  "stop_allowed": true,
+  "severity": false,
+  "locators": "verify",
+  "require": [],
+  "forbid": []
+}

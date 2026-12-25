@@ -4,7 +4,7 @@ CodexMarketplaceManifestTest runs the whole checker in a temporary copy of the f
 publish, so it needs Git. ManifestFilesTest checks the manifest and marketplace rules on temporary
 copies of those files and needs no Git. The working repository is never modified.
 
-The plugin.json schema checks need the jsonschema package from scripts/requirements.txt; without it
+The plugin.json schema checks need the jsonschema package from the `dev` dependency group in pyproject.toml; without it
 the checker reports a failure, and so do these tests.
 
 Run: python -m unittest discover tests

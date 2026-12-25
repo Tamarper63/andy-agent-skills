@@ -1,0 +1,151 @@
+{
+  "format": "andy-agent-skills/evidence-policies",
+  "format_version": 1,
+  "version": "1.0.0",
+  "description": "How the rules in rules/ combine: which rule is an evidence policy, which evidence boundary it belongs to, and what each rule requires and conflicts with. scripts/build_profile_assets.py checks every profile in profiles/ against this file and generates the profile pages' component tables, apply-by-hand steps and 'Do not combine with' lines from it.",
+  "constraint": {
+    "id": "exactly-one-evidence-policy",
+    "source": "rules/instruction-hierarchy-and-evidence-boundary.md, rule 3 (Evidence boundary)",
+    "statement": "Exactly one evidence policy is active: artifacts-only or authoritative sources required. scripts/build_profile_assets.py refuses a profile whose components contain both evidence boundaries; for rules installed separately, check both scopes (rules/README.md, Combining rules).",
+    "also_stated_in": [
+      "rules/README.md, Combining rules: Keep Artifacts Only separate from Deep Search and Cited Authoritative Sources.",
+      "rules/facts-only-artifacts-only.md entry in rules/README.md, Policy choice: never both."
+    ]
+  },
+  "evidence_boundaries": {
+    "artifacts-only": {
+      "meaning": "Only material the user provided for the task is evidence. External sources and prior knowledge are not."
+    },
+    "external-sources": {
+      "meaning": "Claims about the world need external sources; claims about local state need direct evidence."
+    }
+  },
+  "components": [
+    {
+      "id": "facts-only-artifacts-only",
+      "rule_file": "rules/facts-only-artifacts-only.md",
+      "kind": "evidence-policy",
+      "evidence_boundary": "artifacts-only",
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": ["cited-authoritative-sources", "deep-search", "evidence-gated-academic-mode"]
+    },
+    {
+      "id": "cited-authoritative-sources",
+      "rule_file": "rules/cited-authoritative-sources.md",
+      "kind": "evidence-policy",
+      "evidence_boundary": "external-sources",
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": ["facts-only-artifacts-only"]
+    },
+    {
+      "id": "deep-search",
+      "rule_file": "rules/deep-search.md",
+      "kind": "layer",
+      "evidence_boundary": "external-sources",
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": ["facts-only-artifacts-only"]
+    },
+    {
+      "id": "evidence-gated-academic-mode",
+      "rule_file": "rules/evidence-gated-academic-mode.md",
+      "kind": "layer",
+      "evidence_boundary": "external-sources",
+      "requires": ["cited-authoritative-sources"],
+      "requires_one_of": [],
+      "conflicts_with": ["facts-only-artifacts-only"]
+    },
+    {
+      "id": "instruction-hierarchy-and-evidence-boundary",
+      "rule_file": "rules/instruction-hierarchy-and-evidence-boundary.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": ["facts-only-artifacts-only", "cited-authoritative-sources"],
+      "conflicts_with": []
+    },
+    {
+      "id": "confidence-score",
+      "rule_file": "rules/confidence-score.md",
+      "kind": "confidence",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "no-simulation-no-fabrication",
+      "rule_file": "rules/no-simulation-no-fabrication.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "do-not-confirm-without-evidence",
+      "rule_file": "rules/do-not-confirm-without-evidence.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "read-all-provided-artifacts-first",
+      "rule_file": "rules/read-all-provided-artifacts-first.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "analyze-before-answering",
+      "rule_file": "rules/analyze-before-answering.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "preserve-task-scope",
+      "rule_file": "rules/preserve-task-scope.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "objective-technical-register",
+      "rule_file": "rules/objective-technical-register.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "structured-copy-paste-ready-output",
+      "rule_file": "rules/structured-copy-paste-ready-output.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    },
+    {
+      "id": "rtl-ltr-bidi-safe-hebrew-output",
+      "rule_file": "rules/rtl-ltr-bidi-safe-hebrew-output.md",
+      "kind": "layer",
+      "evidence_boundary": null,
+      "requires": [],
+      "requires_one_of": [],
+      "conflicts_with": []
+    }
+  ]
+}

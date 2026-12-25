@@ -1,0 +1,27 @@
+{
+  "format": "andy-agent-skills/profile",
+  "format_version": 1,
+  "id": "evidence-gated-academic-mode",
+  "title": "Evidence-Gated Academic Mode",
+  "installable": true,
+  "extends": null,
+  "components": [
+    "cited-authoritative-sources",
+    "evidence-gated-academic-mode"
+  ],
+  "evidence_policy": "cited-authoritative-sources",
+  "compatible_skills": [
+    {
+      "skill": "reviewing-academic-article-drafts",
+      "note": "Defines its own report: the profile's section order applies to every answer, so the two formats compete. Use one or the other."
+    },
+    {
+      "skill": "researching-a-topic",
+      "note": "Defines its own report: the same competition of formats applies."
+    }
+  ],
+  "known_issues": [
+    "Both of its lines, `HANDS UP – no source, cannot verify.` and `HANDS UP – no artifact, cannot verify.`, are returned alone, so a stop does not say which claim, source or artifact was missing. This repository's skills (decision D1) add gap records after a stop line; these rules do not.",
+    "There is no artifacts-only variant: the EGAM rule (E1) binds it to Cited Authoritative Sources, so answers restricted to supplied material need a different rule."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format": "andy-agent-skills/profile",
+  "format_version": 1,
+  "id": "objective-technical-cited",
+  "title": "Objective Technical, Cited Sources",
+  "installable": true,
+  "extends": "objective-technical-base",
+  "components": [
+    "cited-authoritative-sources"
+  ],
+  "evidence_policy": "cited-authoritative-sources",
+  "compatible_skills": [
+    {
+      "skill": "verifying-facts-with-web-search",
+      "note": "Compatible: supplies a research procedure for current facts."
+    },
+    {
+      "skill": "checking-implementation-against-docs",
+      "note": "Compatible: checks local evidence against official documentation."
+    }
+  ],
+  "known_issues": [
+    "Cited Authoritative Sources fails closed with its line `HANDS UP – no source, cannot verify.` alone, so the stop does not say which claim or source was missing. This repository's skills (decision D1) add gap records after a stop line; this rule does not."
+  ]
+}
