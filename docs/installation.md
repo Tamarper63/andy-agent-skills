@@ -54,7 +54,7 @@ gh skill install Tamarper63/andy-agent-skills reviewing-website-seo --agent code
 - `--all` installs every skill in `skills/`, each once, without asking which ones.
 - `gh skill install` copies the whole skill folder, including `references/` and `agents/openai.yaml`, and adds source-tracking metadata to the `SKILL.md` frontmatter. `gh skill update` reads that metadata.
 - Without a version, `gh skill` installs from the latest tagged release of the repository, or from the default branch when there is no release. It reads the repository's files at that tag; the ZIP archives attached to the release are not used.
-- Choosing a version pins it: `reviewing-website-seo@v0.2.0` and `--pin v0.2.0` both install that tag (or commit SHA) and mark the skill as pinned, so `gh skill update` skips it. GitHub CLI documents no way to install a specific version without pinning it.
+- `--pin v0.2.0` installs that tag (or commit SHA) and marks the skill as pinned, so `gh skill update` skips it. GitHub CLI's help says that `reviewing-website-seo@v0.2.0` pins as well, but in GitHub CLI 2.101.0 it installs that tag without pinning: `gh skill list` shows `"pinned": false`, and `gh skill update` treats the skill as unpinned. Use `--pin` when the skill must stay at that version.
 - If the skill is already installed, `--force` overwrites it without asking. GitHub CLI does not document what happens without `--force` in a non-interactive run.
 
 A skill installed with `--scope project` (or extracted into `.claude/skills/` or `.agents/skills/`) is a new folder in your project. Until you commit it or add it to `.gitignore`, Git lists it as an uncommitted change, and skills that review "the current change", such as `reviewing-regression-risk`, count its files as part of that change.
@@ -256,7 +256,7 @@ Skills, the plugin and rules update separately. Publishing a release makes a new
 - GitHub CLI does not document what `update` does without `--all` in a non-interactive run, such as a script.
 - `gh skill list` lists installed skills. `--json skillName,path,scope,version,pinned,sourceURL` adds details, and `--agent`, `--scope` and `--dir` filter the list.
 - An update is detected by comparing the installed skill's recorded tree SHA with the source repository. A skill is updated only from the repository it was installed from. GitHub CLI does not document which revision of the repository an update compares against: the latest release or the default branch.
-- Pinned skills, installed with `@<tag>` or `--pin`, are skipped with a notice. `--unpin` clears the pin and includes them in the same update; no separate update is needed afterwards.
+- Pinned skills, installed with `--pin`, are skipped with a notice. In GitHub CLI 2.101.0, a skill installed with `@<tag>` is not pinned (see [One skill with gh skill](#one-skill-with-gh-skill)). GitHub CLI documents that `--unpin` clears the pin and includes the skill in the same update. In GitHub CLI 2.101.0, when the source had no newer content for the skill, `--unpin` printed `All skills are up to date.` and the skill stayed pinned.
 - An update downloads the skill again. `--force` downloads it even when it is current, overwriting locally modified files but leaving extra files you added. Keep your own changes outside the installed skill's files.
 - Skills without tracking metadata, such as a manual copy or an extracted ZIP archive: an interactive run asks for the source repository and reinstalls them with metadata; `--all` and non-interactive runs skip them.
 
@@ -293,7 +293,7 @@ codex plugin list --json                                 # the version must now 
 
 Then start a new session.
 
-- Whether running `codex plugin add` again for an installed plugin, without `remove`, installs the newer version is **not documented** and has not been tested. Step 11 of the [maintainer checklist](#maintainer-verification-checklist) records the observed behavior.
+- Whether running `codex plugin add` again for an installed plugin, without `remove`, installs the newer version is **not documented**. Observed with Codex CLI 0.171.0, from 0.3.0 to 0.4.0 with a marketplace in a local folder: a second `codex plugin add` installed 0.4.0, and the 0.3.0 cache folder was removed. Because the behavior is not documented, `remove` then `add` remains the procedure here. Step 11 of the [maintainer checklist](#maintainer-verification-checklist) records the observed behavior.
 - OpenAI's documentation does not describe automatic plugin updates.
 
 ### Release notifications
@@ -425,7 +425,7 @@ What this isolates, and what it does not:
 
 - Inside that shell, `echo $CLAUDE_CONFIG_DIR $CODEX_HOME` must print the temporary folders.
 - Claude Code documents that `CLAUDE_CONFIG_DIR` moves every `~/.claude` path, including settings and plugins, and `~/.claude.json`. Its plugins root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` is set; even then, `synced/` and `.trash/` stay under `~/.claude/plugins`.
-- OpenAI documents `CODEX_HOME` as the location of Codex's local state. It documents the plugin cache only as `~/.codex/plugins/cache/...` and does not say whether `CODEX_HOME` moves it.
+- OpenAI documents `CODEX_HOME` as the location of Codex's local state. It documents the plugin cache only as `~/.codex/plugins/cache/...` and does not say whether `CODEX_HOME` moves it. Observed with Codex CLI 0.171.0: with `CODEX_HOME` set, `codex plugin add` installed into `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/`, and `codex plugin marketplace add` cloned a GitHub marketplace into `$CODEX_HOME/.tmp/marketplaces/<marketplace>/`.
 - `gh skill update` and `gh skill list` scan user scope (`~/.claude/skills`, `~/.agents/skills`) as well as the current repository. Codex also reads `~/.agents/skills`. Neither variable moves these folders.
 - Before starting, run `gh skill list --scope user --json skillName,path` and `ls ~/.claude/skills ~/.agents/skills`. If any skill named in `skills/` is installed there, an update by name could change that installation too, and Codex would list it next to the plugin's skills. Stop and use a disposable user account or virtual machine instead.
 - Starting a Claude Code or Codex session in the temporary state requires signing in there. Where the credentials are stored (for example the macOS keychain) is not documented for these variables. Use a disposable user account or virtual machine if your existing sign-in must not be touched.
@@ -450,12 +450,10 @@ wc -l < "$ISO/expected-<tag>.txt"; sort "$ISO/expected-<tag>.txt" | uniq -d   # 
    - `claude plugin marketplace add Tamarper63/andy-agent-skills`, then `claude plugin marketplace list --json`: it lists a marketplace named `andy-agent-lab`.
    - `claude plugin install andy-agent-skills@andy-agent-lab --scope project`.
    - `claude plugin list --json`: one entry with `"id": "andy-agent-skills@andy-agent-lab"`, `"enabled": true`, `"scope": "project"`, `version` equal to the `version` in `.claude-plugin/plugin.json` at the tag, and no `errors`.
-   - `claude plugin details andy-agent-skills | tee "$ISO/claude-details.txt"`. The **Component inventory** must list `Skills (N)` with N equal to `wc -l < "$ISO/expected-<tag>.txt"`, and the same names. This output is for people to read, and Claude Code documents no `--json` for it. As an aid, the loop below prints how often each expected name occurs (each must be 1). It cannot find unexpected names, so also read the inventory for names that are not in the list.
+   - `claude plugin details andy-agent-skills | tee "$ISO/claude-details.txt"`. The **Component inventory** must list `Skills (N)` with N equal to `wc -l < "$ISO/expected-<tag>.txt"`, and the same names. This output is for people to read, and Claude Code documents no `--json` for it. The command below compares the names on the `Skills (N)` line with the expected list and must print nothing. It reads that line only: Claude Code 2.1.348 also prints each skill in a per-component token table under the inventory.
 
      ```sh
-     while read -r name; do
-       printf '%s %s\n' "$(grep -oE "(^|[^a-z0-9-])$name([^a-z0-9-]|\$)" "$ISO/claude-details.txt" | wc -l | tr -d ' ')" "$name"
-     done < "$ISO/expected-<tag>.txt"
+     sed -n 's/^  Skills ([0-9]*)  //p' "$ISO/claude-details.txt" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | sort | diff - "$ISO/expected-<tag>.txt"
      ```
 
    - Start a new session in `$ISO/plugin` with `claude` and run `/skills`. Each expected name must appear once as `andy-agent-skills:<name>`, and no other `andy-agent-skills:` entry may appear. Under `/plugin`, the **Installed** tab must list the plugin and the **Errors** tab must show nothing for it. Invoke one skill, for example `/andy-agent-skills:reviewing-website-seo`.
@@ -473,7 +471,7 @@ wc -l < "$ISO/expected-<tag>.txt"; sort "$ISO/expected-<tag>.txt" | uniq -d   # 
    While A is the latest release:
 
    - a. `mkdir "$ISO/update-a-$AGENT" && cd "$ISO/update-a-$AGENT" && git init -q`, then set `DIR` as above.
-   - b. Install without a version: `gh skill install Tamarper63/andy-agent-skills reviewing-website-seo --agent "$AGENT" --scope project`. Naming a version (`@<tag>` or `--pin`) would pin it; that is Scenario B.
+   - b. Install without a version: `gh skill install Tamarper63/andy-agent-skills reviewing-website-seo --agent "$AGENT" --scope project`. Pinning a version with `--pin` is Scenario B; `@<tag>` installs that tag without pinning in GitHub CLI 2.101.0.
    - c. `gh skill list --dir "$DIR" --json skillName,path,scope,pinned,sourceURL,version`: `path` under `$DIR`, `"scope": "project"`, `"pinned": false`, `sourceURL` this repository. Record `version`; GitHub CLI does not document its format.
    - d. Compare with A's archive, then keep a copy:
 
@@ -493,10 +491,10 @@ wc -l < "$ISO/expected-<tag>.txt"; sort "$ISO/expected-<tag>.txt" | uniq -d   # 
    - i. `gh skill list --dir "$DIR" --json skillName,pinned,version` shows a changed `version` and `"pinned": false`.
    - j. `gh skill update reviewing-website-seo --dir "$DIR" --dry-run` reports no update.
 10. **Standalone skill, Scenario B: pinned installation of an older release.** Run it after B is published, once for each host, each in a new repository `$ISO/update-b-$AGENT`, with `AGENT` and `DIR` set as in step 9. A pinned skill does not behave like an unpinned one: ordinary updates skip it.
-    - a. Install release A by version: `gh skill install Tamarper63/andy-agent-skills reviewing-website-seo@<A> --agent "$AGENT" --scope project`.
+    - a. Install release A pinned: `gh skill install Tamarper63/andy-agent-skills reviewing-website-seo --pin <A> --agent "$AGENT" --scope project`. Use `--pin`, not `@<A>`: in GitHub CLI 2.101.0, `@<A>` does not pin.
     - b. `gh skill list --dir "$DIR" --json skillName,pinned,version` shows `"pinned": true`. Compare the files with A's archive as in step 9 d, and keep a copy in `$ISO/pinned-$AGENT`.
     - c. `gh skill update reviewing-website-seo --dir "$DIR" --dry-run`, then `gh skill update reviewing-website-seo --dir "$DIR"`. GitHub CLI documents that pinned skills are skipped with a notice: expect the notice, and `diff -r "$ISO/pinned-$AGENT" "$DIR/reviewing-website-seo"` printing nothing.
-    - d. `gh skill update reviewing-website-seo --dir "$DIR" --unpin`, and confirm the prompt. GitHub CLI documents that `--unpin` clears the pin and includes the skill in the same update, so do not run a second update.
+    - d. `gh skill update reviewing-website-seo --dir "$DIR" --unpin`, and confirm the prompt. GitHub CLI documents that `--unpin` clears the pin and includes the skill in the same update, so do not run a second update. Use a skill whose files differ between A and B: in GitHub CLI 2.101.0, when the skill had no newer content, `--unpin` printed `All skills are up to date.` and left the pin in place.
     - e. `gh skill list --dir "$DIR" --json skillName,pinned,version` shows `"pinned": false`. Compare the files with B's archive as in step 9 h.
     - f. `gh skill update reviewing-website-seo --dir "$DIR" --dry-run` reports no update and no pinned-skill notice: the skill is now checked like an unpinned one. To see it receive an ordinary update, repeat step 9 e to j after a later release C.
 11. **Plugin updates, A to B.** Separate from the standalone skills: use the `$ISO/plugin` repository from steps 5 and 6, installed while A was the latest release, and write `$ISO/expected-<B>.txt`.

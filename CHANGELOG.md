@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Installation guide: `gh skill install <skill>@<tag>` installs that tag without pinning it in GitHub CLI 2.101.0, so pinned installs use `--pin`; the plugin inventory check in the maintainer checklist reads only the `Skills (N)` line; Codex plugin cache under `CODEX_HOME` and a repeated `codex plugin add` are recorded as observed behavior.
+
 ## [0.4.0] - 2026-12-25
 
 Changes since 0.3.0.
@@ -111,6 +117,7 @@ Initial version, not published as a release, so it has no release date or tag.
 - Skill validation and distribution checks.
 - Installation, usage, and content-type documentation.
 
+[Unreleased]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tamarper63/andy-agent-skills/releases/tag/v0.2.0
