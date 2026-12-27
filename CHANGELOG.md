@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+Changes since 0.4.0.
+
 ### Added
 
 - Profiles install as one unit. Each release has every profile that can be applied alone as one file, `<id>.profile.md`, with its rules in load order, each between its own rule markers, built from `rules/` by `scripts/package_skills.py`. One install command per host and destination installs it: `.claude/rules/<id>.profile.md`, or a block between `<!-- BEGIN library profile: <id> -->` and `<!-- END library profile: <id> -->` in `CLAUDE.md` or `AGENTS.md`, with the same guarantees for existing files as the rule commands. `docs/rule-install-commands.md` lists the commands under **Profiles**, and `docs/rule-install-commands.json` under the new `profiles` key; `rules` is unchanged and `format_version` stays 1. Each profile page has **Install** in place of **Apply by hand**. Nothing tracks installed profiles or resolves conflicts between them: install one profile per destination.
@@ -126,7 +130,8 @@ Initial version, not published as a release, so it has no release date or tag.
 - Skill validation and distribution checks.
 - Installation, usage, and content-type documentation.
 
-[Unreleased]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Tamarper63/andy-agent-skills/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tamarper63/andy-agent-skills/releases/tag/v0.2.0
