@@ -20,20 +20,13 @@ Profile `deep-research`, defined in [deep-research.json](deep-research.json), ex
 | 5 | [deep-search](../rules/deep-search.md) | layer | external-sources | this profile |
 | 6 | [do-not-confirm-without-evidence](../rules/do-not-confirm-without-evidence.md) | layer | - | this profile |
 
-**Apply by hand.** Install every rule below to the same destination, in this order, with the command for your host and scope from [Rule install commands](../docs/rule-install-commands.md). A rule that is already installed there prints `Already installed` and is not written twice.
+**Install.** One command installs the whole profile, every rule above in this order: choose the one for your host and scope under [Deep Research](../docs/rule-install-commands.md#profile-deep-research) in the install commands. It downloads the profile's one file, `deep-research.profile.md`, from the latest release.
 
-1. [Instruction Hierarchy and Evidence Boundary](../docs/rule-install-commands.md#instruction-hierarchy-and-evidence-boundary)
-2. [No Simulation / No Fabrication](../docs/rule-install-commands.md#no-simulation-no-fabrication)
-3. [Objective Technical Register](../docs/rule-install-commands.md#objective-technical-register)
-4. [Cited Authoritative Sources](../docs/rule-install-commands.md#cited-authoritative-sources)
-5. [Deep Search](../docs/rule-install-commands.md#deep-search)
-6. [Do Not Confirm Without Evidence](../docs/rule-install-commands.md#do-not-confirm-without-evidence)
+- **Claude Code:** the rule-file command writes `deep-research.profile.md` to `.claude/rules/` (this project) or to `$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects); the CLAUDE.md commands append the profile to `CLAUDE.md`. Either way the rules stay in one file, in this order.
+- **Codex:** the command appends the profile to `AGENTS.md`, or to `AGENTS.override.md` when that file is not empty (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).
+- **Chat assistants:** paste the text of `deep-research.profile.md` into the project or custom instructions, or at the start of the conversation.
 
-- **Claude Code:** the rule-file commands write each rule to `.claude/rules/` (this project) or to `$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects). The CLAUDE.md commands append to one `CLAUDE.md` in the order you run them; use them when the order must be kept in one file. Claude Code does not document the order in which it loads the files in `.claude/rules/`; no rule text here refers to another rule's position.
-- **Codex:** the commands append to the same `AGENTS.md`, or to `AGENTS.override.md` when that file is not empty, in the order you run them (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).
-- **Chat assistants:** paste the rule texts in this order into the project or custom instructions, or at the start of the conversation.
-
-Start a new session, then check that every rule loaded: [Installation › Rules](../docs/installation.md#rules).
+Install one profile per destination: nothing checks what else is installed there. Start a new session, then check that the profile loaded: [Installation › Profiles](../docs/installation.md#profiles).
 
 **Known issues:**
 

@@ -2,11 +2,11 @@
 
 A profile is a named set of rules from [`rules/`](../rules/README.md) that are meant to be loaded together, because one depends on another or because they only produce the intended behaviour in combination. Each profile is defined once, as data, in `profiles/<id>.json`, and checked against [`policies/evidence-policies.json`](../policies/evidence-policies.json), which records for every rule its kind, its evidence boundary, what it requires and what it conflicts with.
 
-You apply a profile by hand: install each of its rules with the [rule install commands](../docs/rule-install-commands.md), in the order the profile lists, or paste the rule texts in that order into a chat assistant. Every profile page lists the steps for Claude Code, Codex and chat under **Apply by hand**. Nothing in this repository installs, tracks or removes a profile as a unit.
+A profile installs as one unit. Each release has every profile that can be applied alone as one file, `<id>.profile.md`, with its rules in load order, and one [install command](../docs/rule-install-commands.md#profiles) per host and destination installs that file. Every profile page links to its commands under **Install**, and says how to use the file in a chat assistant. Nothing in this repository keeps track of installed profiles or resolves conflicts between them: install one profile per destination.
 
 A profile here is not a Codex profile. A Codex profile is a configuration file, `$CODEX_HOME/<name>.config.toml`, that `codex --profile <name>` layers over `config.toml` to change settings such as the model or approvals ([Codex advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced)). It does not install these rules, and these profiles do not change Codex settings.
 
-[Profiles](#profiles-1) · [Choosing a profile](#choosing-a-profile) · [Apply a profile](#apply-a-profile) · [What a profile does and does not do](#what-a-profile-does-and-does-not-do) · [Design decisions](#design-decisions)
+[Profiles](#profiles-1) · [Choosing a profile](#choosing-a-profile) · [Install a profile](#install-a-profile) · [What a profile does and does not do](#what-a-profile-does-and-does-not-do) · [Design decisions](#design-decisions)
 
 ## Profiles
 
@@ -37,11 +37,13 @@ For one task, do not install a profile: use the matching skill, or paste the rul
 
 **One evidence policy at a time.** [Instruction Hierarchy and Evidence Boundary](../rules/instruction-hierarchy-and-evidence-boundary.md) applies exactly one evidence policy: artifacts only, or authoritative sources. A profile whose rules would make both active is refused when the profile pages are built ([Combining rules](../rules/README.md#combining-rules)).
 
-## Apply a profile
+## Install a profile
 
-1. Choose the scope: this project, or all your projects. Use one host and one destination for all the profile's rules.
-2. On the profile's page, run the install command of each rule listed under **Apply by hand**, in that order. Run project commands from the project root. A rule already installed at that destination prints `Already installed` and is not written twice.
-3. Start a new session and check that every rule loaded: in Claude Code, `/context` lists the memory files; in Codex, `codex debug prompt-input` prints the instructions Codex sends ([Installation › Rules](../docs/installation.md#rules)).
+1. Choose the host and the scope: this project, or all your projects.
+2. On the profile's page, under **Install**, open its commands and run the one for your host and destination. Run project commands from the project root. Run it again later to check for updates: it changes nothing and prints `Already installed` when the profile is the latest release's text, or `Kept your version` when it differs, edited by you or from an older release ([Update or remove a rule](../docs/installation.md#update-or-remove-a-rule)).
+3. Start a new session and check that the profile loaded: in Claude Code, `/context` lists the memory files; in Codex, `codex debug prompt-input` prints the instructions Codex sends ([Installation › Profiles](../docs/installation.md#profiles)).
+
+In a chat assistant, paste the text of the profile's file, `<id>.profile.md` from the latest release, into the project or custom instructions.
 
 ## What a profile does and does not do
 
@@ -72,4 +74,6 @@ Five standing use cases were assessed. For each, three designs were compared: a 
 
 **Stop forms.** The rules do not all stop the way this repository's skills do (decision D1: continue by default; a stop line followed by gap records). Facts-Only: Artifacts Only never stops, and Cited Authoritative Sources and Evidence-Gated Academic Mode stop with their `HANDS UP – …` line alone. Each profile page states this under **Known issues**; the [stop table](../docs/playbooks/evidence-selection.md#3-stop-or-continue) compares the forms.
 
-**Maintenance.** `python scripts/build_profile_assets.py` checks every profile against [`evidence-policies.json`](../policies/evidence-policies.json) (one evidence policy, no conflicts, required rules present and loaded first, known skills) and regenerates the sections between the GENERATED markers in this folder; `--check` changes nothing and fails when a profile is invalid or a section is out of date.
+**Distribution.** A profile is released as one file built from its rules, rather than installed as one command per rule. In one file the rules keep their order wherever it is installed, while Claude Code does not document the order in which it loads separate files in `.claude/rules/` ([memory](https://code.claude.com/docs/en/memory)). The file is a release asset with its own checksum, like a rule, and a chat assistant takes it in one paste. It is built from `rules/` at every release (`scripts/package_skills.py`), so it cannot drift from the rule texts. Its file name and markers name the profile (`<id>.profile.md`, `library profile: <id>`), because a profile can share its id with a rule: Evidence-Gated Academic Mode is both. A Claude Code plugin cannot carry the profile instead: a `CLAUDE.md` in a plugin is not loaded, and instructions in a plugin load only as skills ([plugins reference](https://code.claude.com/docs/en/plugins-reference)), on demand rather than in every session. Not built: tracking what is installed, or resolving conflicts between profiles installed at one destination.
+
+**Maintenance.** `python scripts/build_profile_assets.py` checks every profile against [`evidence-policies.json`](../policies/evidence-policies.json) (one evidence policy, no conflicts, required rules present and loaded first, known skills) and regenerates the sections between the GENERATED markers in this folder; `--check` changes nothing and fails when a profile is invalid or a section is out of date. `scripts/package_skills.py` builds each profile's release file, and `scripts/build_rule_install_commands.py` its install commands.

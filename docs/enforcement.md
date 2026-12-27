@@ -14,7 +14,7 @@ Some skills in this repository do more than describe a procedure. When a step is
 | 4. Completion gate (optional) | `hooks/completion_gate.py` (plugin hook) | The host, at the end of a turn in which an Andy skill was used, only when you turn the gate on | A final answer that breaks the skill's answer contract. The host makes the agent continue and correct it. |
 | 5. Repository assurance | `scripts/validate_skills.py`, `scripts/check_distribution.py`, unit tests, behavioural evals | CI and maintainers | Contract, vocabulary and copy drift before release. Evals measure behaviour. They do not show that a check ran in your session. |
 
-Profiles change no host settings. A profile is a set of rules you install by hand ([Profiles](../profiles/README.md)).
+Profiles change no host settings. A profile is a set of rules installed together, as instruction text ([Profiles](../profiles/README.md)).
 
 ## Shared tools
 

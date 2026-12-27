@@ -83,14 +83,16 @@ class RepositoryProfilesTest(unittest.TestCase):
         problems = [p for page in pages for p in playbook_tests.link_problems(page)]
         self.assertEqual(problems, [], "broken relative links:\n" + "\n".join(problems))
 
-    def test_apply_by_hand_lists_every_rule_in_load_order(self) -> None:
+    def test_install_links_the_profile_commands(self) -> None:
+        commands = (ROOT / "docs" / "rule-install-commands.md").read_text(encoding="utf-8")
         for pid in SELECTABLE:
             with self.subTest(profile=pid):
                 page = (ROOT / "profiles" / f"{pid}.md").read_text(encoding="utf-8")
-                block = page.split("**Apply by hand.**", 1)[1].split("\n\n- **Claude Code:**", 1)[0]
-                anchors = [line.split("rule-install-commands.md#", 1)[1].rstrip(")")
-                           for line in block.splitlines() if "rule-install-commands.md#" in line]
-                self.assertEqual(anchors, self.catalog.resolve(pid))
+                self.assertNotIn("Apply by hand", page)
+                block = page.split("**Install.**", 1)[1].split("**Known issues:**", 1)[0]
+                self.assertIn(f"(../docs/rule-install-commands.md#profile-{pid})", block)
+                self.assertIn(f"`{pid}.profile.md`", block)
+                self.assertIn(f'<a id="profile-{pid}"></a>', commands)
 
 
 class BuilderCommandTest(unittest.TestCase):

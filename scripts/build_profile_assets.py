@@ -14,12 +14,13 @@ Sources (edited by hand, only read here):
 
 Generated (the section between the GENERATED markers; the rest of each page is hand-written):
     profiles/<id>.md   for every profile that can be applied alone (`installable`): the components in load
-                       order, how to apply them by hand in Claude Code, Codex and chat, what not to combine
-                       them with, known issues and related skills
+                       order, how to install the profile in Claude Code, Codex and chat, known issues and
+                       related skills
     profiles/README.md the table of all profiles
 
-A profile is applied by hand: each rule is installed with its own command (docs/rule-install-commands.md),
-in the profile's order. Nothing here installs, records or enforces anything.
+A profile that can be applied alone is released as one file of its rules in load order
+(scripts/package_skills.py) and installed with one command per destination (scripts/build_rule_install_commands.py
+writes them to docs/rule-install-commands.md). Nothing here installs, records or enforces anything.
 
 Checks (every run; any error means exit 1 and nothing written):
     - the JSON files are strict JSON, in their format, with exactly the known fields;
@@ -193,27 +194,25 @@ def replace_section(text: str, name: str, content: str, where: str) -> str:
     return f"{head}{begin}\n{content.rstrip()}\n{end}{tail}"
 
 
-def apply_by_hand(catalog: Catalog, pid: str, components: list[str]) -> list[str]:
-    """The manual procedure: each rule's install command, in load order, to one destination."""
-    lines = ["**Apply by hand.** Install every rule below to the same destination, in this order, with the command for "
-             f"your host and scope from [Rule install commands]({INSTALL}). A rule that is already installed there "
-             "prints `Already installed` and is not written twice.", ""]
-    lines += [f"{i}. [{catalog.titles[c]}]({INSTALL}#{c})" for i, c in enumerate(components, 1)]
-    lines += [
+def install_section(catalog: Catalog, pid: str) -> list[str]:
+    """How to install the profile: one command per host and scope, from its one release file."""
+    commands = f"{INSTALL}#profile-{pid}"
+    return [
+        f"**Install.** One command installs the whole profile, every rule above in this order: choose the one for "
+        f"your host and scope under [{catalog.profiles[pid]['title']}]({commands}) in the install commands. It "
+        f"downloads the profile's one file, `{pid}.profile.md`, from the latest release.",
         "",
-        "- **Claude Code:** the rule-file commands write each rule to `.claude/rules/` (this project) or to "
-        "`$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects). The CLAUDE.md commands append "
-        "to one `CLAUDE.md` in the order you run them; use them when the order must be kept in one file. Claude Code "
-        "does not document the order in which it loads the files in `.claude/rules/`; no rule text here refers to "
-        "another rule's position.",
-        "- **Codex:** the commands append to the same `AGENTS.md`, or to `AGENTS.override.md` when that file is not "
-        "empty, in the order you run them (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).",
-        "- **Chat assistants:** paste the rule texts in this order into the project or custom instructions, or at the "
-        "start of the conversation.",
+        f"- **Claude Code:** the rule-file command writes `{pid}.profile.md` to `.claude/rules/` (this project) or to "
+        "`$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects); the CLAUDE.md commands append "
+        "the profile to `CLAUDE.md`. Either way the rules stay in one file, in this order.",
+        "- **Codex:** the command appends the profile to `AGENTS.md`, or to `AGENTS.override.md` when that file is not "
+        "empty (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).",
+        f"- **Chat assistants:** paste the text of `{pid}.profile.md` into the project or custom instructions, or at "
+        "the start of the conversation.",
         "",
-        "Start a new session, then check that every rule loaded: [Installation › Rules](../docs/installation.md#rules).",
+        "Install one profile per destination: nothing checks what else is installed there. Start a new session, then "
+        "check that the profile loaded: [Installation › Profiles](../docs/installation.md#profiles).",
     ]
-    return lines
 
 
 def components_section(catalog: Catalog, pid: str) -> str:
@@ -237,7 +236,7 @@ def components_section(catalog: Catalog, pid: str) -> str:
         "",
         *rows,
         "",
-        *apply_by_hand(catalog, pid, components),
+        *install_section(catalog, pid),
     ]
     if profile.get("known_issues"):
         lines += ["", "**Known issues:**", ""] + [f"- {item}" for item in profile["known_issues"]]

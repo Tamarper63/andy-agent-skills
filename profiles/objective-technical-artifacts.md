@@ -18,18 +18,13 @@ Profile `objective-technical-artifacts`, defined in [objective-technical-artifac
 | 3 | [objective-technical-register](../rules/objective-technical-register.md) | layer | - | [objective-technical-base](objective-technical-base.json) |
 | 4 | [facts-only-artifacts-only](../rules/facts-only-artifacts-only.md) | evidence-policy | artifacts-only | this profile |
 
-**Apply by hand.** Install every rule below to the same destination, in this order, with the command for your host and scope from [Rule install commands](../docs/rule-install-commands.md). A rule that is already installed there prints `Already installed` and is not written twice.
+**Install.** One command installs the whole profile, every rule above in this order: choose the one for your host and scope under [Objective Technical, Artifacts Only](../docs/rule-install-commands.md#profile-objective-technical-artifacts) in the install commands. It downloads the profile's one file, `objective-technical-artifacts.profile.md`, from the latest release.
 
-1. [Instruction Hierarchy and Evidence Boundary](../docs/rule-install-commands.md#instruction-hierarchy-and-evidence-boundary)
-2. [No Simulation / No Fabrication](../docs/rule-install-commands.md#no-simulation-no-fabrication)
-3. [Objective Technical Register](../docs/rule-install-commands.md#objective-technical-register)
-4. [Facts-Only: Artifacts Only](../docs/rule-install-commands.md#facts-only-artifacts-only)
+- **Claude Code:** the rule-file command writes `objective-technical-artifacts.profile.md` to `.claude/rules/` (this project) or to `$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects); the CLAUDE.md commands append the profile to `CLAUDE.md`. Either way the rules stay in one file, in this order.
+- **Codex:** the command appends the profile to `AGENTS.md`, or to `AGENTS.override.md` when that file is not empty (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).
+- **Chat assistants:** paste the text of `objective-technical-artifacts.profile.md` into the project or custom instructions, or at the start of the conversation.
 
-- **Claude Code:** the rule-file commands write each rule to `.claude/rules/` (this project) or to `$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects). The CLAUDE.md commands append to one `CLAUDE.md` in the order you run them; use them when the order must be kept in one file. Claude Code does not document the order in which it loads the files in `.claude/rules/`; no rule text here refers to another rule's position.
-- **Codex:** the commands append to the same `AGENTS.md`, or to `AGENTS.override.md` when that file is not empty, in the order you run them (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).
-- **Chat assistants:** paste the rule texts in this order into the project or custom instructions, or at the start of the conversation.
-
-Start a new session, then check that every rule loaded: [Installation › Rules](../docs/installation.md#rules).
+Install one profile per destination: nothing checks what else is installed there. Start a new session, then check that the profile loaded: [Installation › Profiles](../docs/installation.md#profiles).
 
 **Known issues:**
 

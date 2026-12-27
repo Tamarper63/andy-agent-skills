@@ -7,7 +7,7 @@ The repository distributes four types of content. Each item's type is decided by
 | Rule | A behavioral obligation, with the conditions under which it applies | Installed into a host's standing instructions, then applies with no further action | [`rules/`](../rules/README.md) |
 | Skill | A reusable procedure or capability, with its reference knowledge | Installed as an Agent Skills package. The host loads it when you invoke it or when the task matches its description | [`skills/`](../skills/README.md) |
 | Prompt Template | A reusable request with variable inputs | Copied, filled in and sent once per task | [`prompt-templates/`](../prompt-templates/README.md) |
-| Profile | A deliberate combination of other components | Applied by installing each component it lists | [`profiles/`](../profiles/README.md) |
+| Profile | A deliberate combination of other components | Installed as one file that holds the components it lists, in order | [`profiles/`](../profiles/README.md) |
 
 ## Classification criteria
 

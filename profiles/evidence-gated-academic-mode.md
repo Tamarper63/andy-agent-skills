@@ -16,16 +16,13 @@ Profile `evidence-gated-academic-mode`, defined in [evidence-gated-academic-mode
 | 1 | [cited-authoritative-sources](../rules/cited-authoritative-sources.md) | evidence-policy | external-sources | this profile |
 | 2 | [evidence-gated-academic-mode](../rules/evidence-gated-academic-mode.md) | layer | external-sources | this profile |
 
-**Apply by hand.** Install every rule below to the same destination, in this order, with the command for your host and scope from [Rule install commands](../docs/rule-install-commands.md). A rule that is already installed there prints `Already installed` and is not written twice.
+**Install.** One command installs the whole profile, every rule above in this order: choose the one for your host and scope under [Evidence-Gated Academic Mode](../docs/rule-install-commands.md#profile-evidence-gated-academic-mode) in the install commands. It downloads the profile's one file, `evidence-gated-academic-mode.profile.md`, from the latest release.
 
-1. [Cited Authoritative Sources](../docs/rule-install-commands.md#cited-authoritative-sources)
-2. [Evidence-Gated Academic Mode](../docs/rule-install-commands.md#evidence-gated-academic-mode)
+- **Claude Code:** the rule-file command writes `evidence-gated-academic-mode.profile.md` to `.claude/rules/` (this project) or to `$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects); the CLAUDE.md commands append the profile to `CLAUDE.md`. Either way the rules stay in one file, in this order.
+- **Codex:** the command appends the profile to `AGENTS.md`, or to `AGENTS.override.md` when that file is not empty (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).
+- **Chat assistants:** paste the text of `evidence-gated-academic-mode.profile.md` into the project or custom instructions, or at the start of the conversation.
 
-- **Claude Code:** the rule-file commands write each rule to `.claude/rules/` (this project) or to `$CLAUDE_CONFIG_DIR/rules/`, default `~/.claude/rules/` (all your projects). The CLAUDE.md commands append to one `CLAUDE.md` in the order you run them; use them when the order must be kept in one file. Claude Code does not document the order in which it loads the files in `.claude/rules/`; no rule text here refers to another rule's position.
-- **Codex:** the commands append to the same `AGENTS.md`, or to `AGENTS.override.md` when that file is not empty, in the order you run them (this project, or `$CODEX_HOME`, default `~/.codex`, for all your projects).
-- **Chat assistants:** paste the rule texts in this order into the project or custom instructions, or at the start of the conversation.
-
-Start a new session, then check that every rule loaded: [Installation › Rules](../docs/installation.md#rules).
+Install one profile per destination: nothing checks what else is installed there. Start a new session, then check that the profile loaded: [Installation › Profiles](../docs/installation.md#profiles).
 
 **Known issues:**
 
@@ -49,9 +46,9 @@ Settings: none. The profile consists only of these two rules.
 
 ## How to apply
 
-Install both rules to the same destination, base rule first, as **Apply by hand** under [Components](#components) lists them, with the command for your host and scope from [Rule install commands](../docs/rule-install-commands.md). With the `CLAUDE.md` or Codex commands, the second command appends after the first, so the base rule comes first. In a chat assistant, paste both texts, base rule first.
+Install the profile with one command for your host and scope, as **Install** under [Components](#components) describes. Its file, `evidence-gated-academic-mode.profile.md`, holds both rules, base rule first. In a chat assistant, paste the file's text.
 
-Choosing a destination and checking that both rules loaded: [Installation › Rules](../docs/installation.md#rules). A reference to another rule by name or Markdown link does not load that rule: both texts must be installed.
+Choosing a destination and checking that the profile loaded: [Installation › Profiles](../docs/installation.md#profiles). A reference to another rule by name or Markdown link does not load that rule: both texts must be installed, and the profile's file has both.
 
 ## Using a component alone
 

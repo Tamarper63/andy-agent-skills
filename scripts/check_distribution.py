@@ -24,6 +24,9 @@ Checks the files Git would publish (tracked, plus untracked files that are not i
 - Generated files: docs/rule-install-commands.md and docs/rule-install-commands.json match
   scripts/build_rule_install_commands.py, and catalog/skills.json is valid and the skill entries of
   skills/README.md match it (scripts/build_skill_catalog.py).
+- Profiles: every profile that can be applied alone (`installable` in profiles/<id>.json) has a release
+  file, <id>.profile.md, that scripts/package_skills.py builds, and one install command per destination in
+  docs/rule-install-commands.json; a profile that cannot be applied alone has neither.
 - Hooks and commands: hooks/hooks.json registers the completion gate for UserPromptSubmit, PostToolUse
   and Stop through ${CLAUDE_PLUGIN_ROOT}, and every command names a published file. Generated copies
   (shared tools in skills, profile pages) are current.
@@ -42,7 +45,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from strict_json import InvalidJSON, read_json  # noqa: E402  (same folder; not a package)
+from package_skills import PackagingError, discover  # noqa: E402  (same folder; not a package)
+from strict_json import InvalidJSON, read_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_NAME = "andy-agent-skills"
@@ -236,6 +240,53 @@ def check_generated(errors: list[str]) -> None:
             errors.append((result.stdout + result.stderr).strip())
 
 
+INSTALL_KEYS = {
+    ("claude-code", "project", "rule-file"), ("claude-code", "user", "rule-file"),
+    ("claude-code", "project", "claude-md"), ("claude-code", "user", "claude-md"),
+    ("codex", "project", "agents-md"), ("codex", "user", "agents-md"),
+}
+
+
+def profile_errors(installable: dict[str, bool], assets: set[str], commands: dict[str, set]) -> list[str]:
+    """installable: profile id -> its `installable`; assets: release file names the packager builds;
+    commands: profile id -> the (host, scope, target) of each of its install commands."""
+    errors = []
+    for pid, alone in sorted(installable.items()):
+        if alone and f"{pid}.profile.md" not in assets:
+            errors.append(f"profiles/{pid}.json: no release file {pid}.profile.md (scripts/package_skills.py)")
+        if alone and commands.get(pid) != INSTALL_KEYS:
+            errors.append(f"profiles/{pid}.json: docs/rule-install-commands.json needs one install command for each "
+                          f"of {len(INSTALL_KEYS)} destinations, found {sorted(commands.get(pid, set()))}")
+        if not alone and (f"{pid}.profile.md" in assets or pid in commands):
+            errors.append(f"profiles/{pid}.json: cannot be applied alone but has a release file or install commands")
+    for pid in sorted(set(commands) - set(installable)):
+        errors.append(f"docs/rule-install-commands.json: install commands for unknown profile {pid}")
+    return errors
+
+
+def check_profiles(errors: list[str]) -> None:
+    installable = {}
+    for path in sorted((ROOT / "profiles").glob("*.json")):
+        data = load_json(str(path.relative_to(ROOT)), errors)
+        if data is not None:
+            installable[path.stem] = data.get("installable") is True
+    try:
+        assets = set(discover(ROOT).assets)
+    except PackagingError as exc:
+        errors += [f"release files: {message}" for message in exc.messages]
+        return
+    data = load_json("docs/rule-install-commands.json", errors)
+    if data is None:
+        return
+    entries = data.get("profiles")
+    if not isinstance(entries, list):
+        errors.append("docs/rule-install-commands.json: `profiles` must be a list")
+        return
+    commands = {e.get("id"): {(i.get("host"), i.get("scope"), i.get("target")) for i in e.get("installs", [])}
+                for e in entries if isinstance(e, dict)}
+    errors += profile_errors(installable, assets, commands)
+
+
 def check_hooks_and_commands(files: list[str], errors: list[str]) -> None:
     """hooks/hooks.json registers only commands that ship with the plugin.
 
@@ -288,6 +339,7 @@ def main(arguments: list[str]) -> int:
     check_manifests(errors)
     check_marketplaces(errors)
     check_generated(errors)
+    check_profiles(errors)
     check_hooks_and_commands(files, errors)
     if "--claude-validate-json" in arguments:
         index = arguments.index("--claude-validate-json")

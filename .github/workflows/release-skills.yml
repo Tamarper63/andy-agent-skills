@@ -1,7 +1,7 @@
 name: Release skills
 
 # Pushing a tag vMAJOR.MINOR.PATCH is the only way to start a release. The workflow validates the
-# tagged commit, builds one file per skill, rule and prompt template, attaches them to a draft release,
+# tagged commit, builds one file per skill, rule, prompt template and profile, attaches them to a draft release,
 # verifies them, and publishes the release. Branch pushes and pull requests never run it.
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
       - name: Build the release files and compare them with the files Git tracks at the tag
         run: |
           python scripts/package_skills.py build --output "$RUNNER_TEMP/release-files"
-          git ls-files -z -- skills rules prompt-templates > "$RUNNER_TEMP/source-files"
+          git ls-files -z -- skills rules prompt-templates profiles > "$RUNNER_TEMP/source-files"
           python scripts/package_skills.py verify --output "$RUNNER_TEMP/release-files" --expected-files "$RUNNER_TEMP/source-files"
 
       - uses: actions/upload-artifact@v7

@@ -8,7 +8,7 @@ How to install, check and update the content of this repository in Claude Code a
 | All skills | The `andy-agent-skills` plugin, from the `andy-agent-lab` marketplace | [All skills as a plugin](#all-skills-as-a-plugin) |
 | One skill, as a file | A ZIP archive from GitHub Releases, for manual installation or upload to Claude.ai | [One skill as a ZIP archive](#one-skill-as-a-zip-archive) |
 | One rule | A terminal command that downloads only that rule | [Rules](#rules) |
-| A profile | The command for each rule it lists | [Profiles](#profiles) |
+| A profile | A terminal command that downloads the profile's one file, with all its rules | [Profiles](#profiles) |
 | A prompt template | Nothing to install: copy and fill it in | [Prompt templates](#prompt-templates) |
 
 ## Requirements
@@ -118,7 +118,7 @@ A copied skill has no tracking metadata. An interactive `gh skill update` asks f
 
 ### One skill as a ZIP archive
 
-Each [GitHub Release](https://github.com/Tamarper63/andy-agent-skills/releases) has one archive per skill, named `<skill>.zip`, next to its [rules](#install-a-rule-manually) and [prompt templates](#prompt-templates). Each archive holds a single folder, `<skill>/`, with the skill's complete contents: `SKILL.md` and any `references/`, `agents/` or other supporting files. Single-file skills are packaged the same way.
+Each [GitHub Release](https://github.com/Tamarper63/andy-agent-skills/releases) has one archive per skill, named `<skill>.zip`, next to its [rules](#install-a-rule-manually), [prompt templates](#prompt-templates) and [profiles](#profiles). Each archive holds a single folder, `<skill>/`, with the skill's complete contents: `SKILL.md` and any `references/`, `agents/` or other supporting files. Single-file skills are packaged the same way.
 
 | Download | URL |
 |---|---|
@@ -191,7 +191,7 @@ Claude Code reads `AGENTS.md` only when the folder and its parents have no `CLAU
 
 ### Update or remove a rule
 
-Running an install command again never changes an installed rule: it prints `Already installed`, or `Kept your version` for a rule file that differs from this release, because you edited it or it came from an older release. A `CLAUDE.md` or `AGENTS.md` that holds the rule's BEGIN line without its END line gives `Incomplete install` and exit 1, and is left unchanged: remove the partial block, then run the command again.
+Running an install command again never changes an installed rule, and tells you whether it is the latest release's text: `Already installed` when it is, `Kept your version` when it differs, because you edited it or it came from an older release. The rule-file commands compare the whole file; the `CLAUDE.md` and `AGENTS.md` commands compare the text between the rule's markers, line endings (CRLF or LF) aside. To check for updates, run the command again. A `CLAUDE.md` or `AGENTS.md` that holds the rule's BEGIN line without its END line gives `Incomplete install` and exit 1, and is left unchanged: remove the partial block, then run the command again.
 
 - **See what changed,** rule file: `curl -fsSL https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md | diff .claude/rules/preserve-task-scope.md -`
 - **See what changed,** marked block (here in `AGENTS.md`):
@@ -217,9 +217,15 @@ Each release has every rule as `<rule>.md`: `https://github.com/Tamarper63/andy-
 
 ## Profiles
 
-A profile lists rules that are installed together, in a stated order. To apply one, run the install command of each rule it lists, in that order and to the same destination, or paste the rule texts in that order. Each profile page gives these steps for Claude Code, Codex and chat under **Apply by hand** ([Profiles](../profiles/README.md#apply-a-profile)). Profiles combine under one rule: exactly one evidence policy may be active, artifacts only or authoritative sources ([One evidence policy at a time](../profiles/README.md#choosing-a-profile)). To remove a profile, remove each of its rules ([Update or remove a rule](#update-or-remove-a-rule)).
+A profile is a set of rules that are installed together, in a stated order. Each release has every profile that can be applied alone as one file, `<profile>.profile.md`: its rules in load order, each between its own rule markers. One command installs it, for each host and destination the [Rules](#rules) table lists; the commands are under [Install commands › Profiles](rule-install-commands.md#profiles), and each profile page links to its own under **Install** ([Install a profile](../profiles/README.md#install-a-profile)).
 
-Nothing in this repository installs, tracks or removes a profile as a unit, and a profile changes no host settings. An Andy profile is not a Codex profile: a Codex profile (`codex --profile <name>`) layers configuration settings, such as the model or approvals, over `config.toml`.
+- **Where it goes:** a rule-file command writes `.claude/rules/<profile>.profile.md` (or the same name in `~/.claude/rules/`), one file, so the rules keep their order. The `CLAUDE.md` and `AGENTS.md` commands append the profile between `<!-- BEGIN library profile: <profile> -->` and `<!-- END library profile: <profile> -->`. The commands treat your files as the rule commands do: they never replace an existing file, never add a second block of the same profile, and change nothing when the download fails.
+- **One profile per destination.** Nothing checks what else is installed there. A second profile adds its whole text, also the rules the two share, and a rule installed on its own before the profile is then in the file twice. Exactly one evidence policy may be active, artifacts only or authoritative sources ([One evidence policy at a time](../profiles/README.md#choosing-a-profile)).
+- **Check:** in Claude Code, `/context` lists `.claude/rules/<profile>.profile.md` under **Memory Files**, or the `CLAUDE.md` that holds it. In Codex, `codex debug prompt-input` prints the profile's text.
+- **Update or remove:** as for a rule ([Update or remove a rule](#update-or-remove-a-rule)), with `<profile>.profile.md` as the file name and the profile's markers.
+- **By hand or in chat:** download `https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/<profile>.profile.md`, then copy it into `.claude/rules/`, append it to `CLAUDE.md` or `AGENTS.md`, or paste its text into an assistant's instructions.
+
+A profile changes no host settings. An Andy profile is not a Codex profile: a Codex profile (`codex --profile <name>`) layers configuration settings, such as the model or approvals, over `config.toml`.
 
 ## Prompt templates
 
@@ -235,7 +241,7 @@ Skills, the plugin and rules update separately. Publishing a release makes a new
 | Plugin, Claude Code | `claude plugin marketplace update andy-agent-lab` refreshes the listing | `claude plugin update andy-agent-skills@andy-agent-lab` | Off by default for this marketplace; can be turned on |
 | Plugin, Codex | `codex plugin marketplace upgrade andy-agent-lab` refreshes the marketplace | `codex plugin remove`, then `codex plugin add` (see [Codex](#codex-plugin-updates)) | Not documented |
 | ZIP archive or manual copy | Compare with the [latest release](https://github.com/Tamarper63/andy-agent-skills/releases/latest) | Replace the folder ([details](#one-skill-as-a-zip-archive)) | No |
-| Rules | [See rules](#update-or-remove-a-rule) | Reinstall | No |
+| Rules and profiles | Run the install command again: `Already installed` or `Kept your version` ([details](#update-or-remove-a-rule)) | Delete the installed file or block, then run the install command again | No |
 
 ### Skills installed with gh skill
 
@@ -333,7 +339,7 @@ The release workflow checks this before it creates or changes a draft or uploads
 
    ```sh
    python scripts/package_skills.py build --output dist/release
-   git ls-files -z -- skills rules prompt-templates > dist/source-files
+   git ls-files -z -- skills rules prompt-templates profiles > dist/source-files
    python scripts/package_skills.py verify --output dist/release --expected-files dist/source-files
    python -m unittest discover -s tests
    ```
@@ -349,7 +355,7 @@ The release workflow checks this before it creates or changes a draft or uploads
    Tag right after merging: the marketplace files on `main` name the new tag, so new plugin installs fail until it exists. Push one release tag at a time: GitHub creates no workflow events when more than three tags are pushed at once.
 6. Follow the **Release skills** run in the repository's **Actions** tab. Its jobs run in order:
    - **validate** runs the validation workflow at the tagged commit.
-   - **package** applies the release version policy, builds one file per skill, rule and prompt template and compares them with the files Git tracks at the tag.
+   - **package** applies the release version policy, builds one file per skill, rule, prompt template and profile and compares them with the files Git tracks at the tag.
    - **publish** applies the version policy again, confirms that the tag still points to the validated commit, creates a draft release with generated notes, uploads the files, downloads them again and compares their SHA-256 with the built files, and publishes the release. It is marked **Latest** only when its version is higher than every published release, so a delayed run for an older version cannot replace a newer Latest release. Publish jobs for different tags run one at a time.
 7. Verify the result:
 
@@ -359,9 +365,10 @@ The release workflow checks this before it creates or changes a draft or uploads
    curl -fsSL -o /dev/null -w '%{http_code} %{url_effective}\n' https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/reviewing-website-seo.zip
    curl -fsSL -o /dev/null -w '%{http_code} %{url_effective}\n' https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/preserve-task-scope.md
    curl -fsSL -o /dev/null -w '%{http_code} %{url_effective}\n' https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/compare-documents.prompt.md
+   curl -fsSL -o /dev/null -w '%{http_code} %{url_effective}\n' https://github.com/Tamarper63/andy-agent-skills/releases/latest/download/engineering.profile.md
    ```
 
-   The release must not be a draft and must have exactly one `<skill>.zip` for each folder in `skills/`, one `<rule>.md` for each rule and one `<template>.prompt.md` for each prompt template. Then check installation and updates with the [maintainer verification checklist](#maintainer-verification-checklist).
+   The release must not be a draft and must have exactly one `<skill>.zip` for each folder in `skills/`, one `<rule>.md` for each rule, one `<template>.prompt.md` for each prompt template and one `<profile>.profile.md` for each profile that can be applied alone. Then check installation and updates with the [maintainer verification checklist](#maintainer-verification-checklist).
 
 ### When a release run fails
 
@@ -510,6 +517,7 @@ wc -l < "$ISO/expected-<tag>.txt"; sort "$ISO/expected-<tag>.txt" | uniq -d   # 
       - Compare `<installedPath>/skills/reviewing-website-seo` with `$ISO/ref-b/reviewing-website-seo`.
       - Start a new session and repeat the inventory check of step 6 with `$ISO/expected-<B>.txt`.
       - Update [Codex plugin updates](#codex-plugin-updates) with the observed results and the Codex version.
+12. **Profiles.** In a new repository `$ISO/profile`, in the shell from [Isolation](#isolation), run the **Claude Code, this project, rule file** and **Codex, this project** commands of [Engineering](rule-install-commands.md#profile-engineering). Expect `.claude/rules/engineering.profile.md` byte for byte equal to `engineering.profile.md` of the release, and `AGENTS.md` holding that file between the profile's markers. Run both again: each prints `Already installed` and changes nothing. Change one line inside the block in `AGENTS.md` and run the Codex command again: it prints `Kept your version` and changes nothing. Start a new session: `/context` lists `.claude/rules/engineering.profile.md`, and `codex debug prompt-input` prints the profile's text.
 
 ## Sources
 

@@ -13,7 +13,7 @@ This page describes how the repository is laid out. For each part it gives its o
 | `policies/output-conventions.json` | Markers, stop lines, gap record format, confidence format, pause token | The output vocabulary | `tools/check_answer.py` (as the generated `output_conventions.json` in each skill), `scripts/validate_skills.py` |
 | `policies/evidence-policies.json` | For each rule: its kind, its evidence boundary, what it requires and what it conflicts with | Rule compatibility data | `scripts/build_profile_assets.py` |
 | `rules/` | Standing instructions | Rule texts | Users (install commands), profiles |
-| `profiles/` | Profile definitions (`<id>.json`) and their pages | Which rules load together, and in what order | `scripts/build_profile_assets.py`, which checks each profile and writes its page's generated sections; people, who apply a profile by hand |
+| `profiles/` | Profile definitions (`<id>.json`) and their pages | Which rules load together, and in what order | `scripts/build_profile_assets.py`, which checks each profile and writes its page's generated sections; `scripts/package_skills.py`, which builds each profile's release file; `scripts/build_rule_install_commands.py`, which writes its install commands |
 | `catalog/skills.json` | How each skill is described to people | Catalog text | `scripts/build_skill_catalog.py`, which generates `skills/README.md` |
 | `hooks/` | `hooks.json` and the optional completion gate (on only when `ANDY_COMPLETION_GATE` is `on`, `1`, `true` or `yes`) | Hook registration and the Stop decision | Claude Code and Codex plugin hooks |
 | `docs/playbooks/` | Procedures that a person carries out, with the skills and tools each step uses | Human procedures | People |
@@ -47,8 +47,8 @@ scripts/  (repository tooling: may read everything above; nothing at runtime imp
 | --- | --- | --- | --- |
 | `tools/sync_skill_tools.py` | `tools/*.py`, `policies/output-conventions.json` | `skills/<name>/scripts/<tool>` for each tool that `SKILL.md` links, plus the tool's imports and data files | `--check`; also per skill in `validate_skills.py` |
 | `scripts/build_skill_catalog.py` | `catalog/skills.json` | `skills/README.md` entries | `--check` |
-| `scripts/build_profile_assets.py` | `profiles/*.json`, `policies/evidence-policies.json`, `rules/*.md` (titles from `rules/README.md`), and whether each skill a profile names has a `skills/<id>/SKILL.md` | The generated sections of `profiles/README.md` and of each profile page, including **Apply by hand** | `--check`; it reads only `profiles/`, `policies/`, `rules/` and the existence of those `SKILL.md` files, and installs nothing |
-| `scripts/build_rule_install_commands.py` | `rules/*.md` | `docs/rule-install-commands.*` | `--check` |
+| `scripts/build_profile_assets.py` | `profiles/*.json`, `policies/evidence-policies.json`, `rules/*.md` (titles from `rules/README.md`), and whether each skill a profile names has a `skills/<id>/SKILL.md` | The generated sections of `profiles/README.md` and of each profile page, including **Install** | `--check`; it reads only `profiles/`, `policies/`, `rules/` and the existence of those `SKILL.md` files, and installs nothing |
+| `scripts/build_rule_install_commands.py` | `rules/*.md`, `profiles/*.json` | `docs/rule-install-commands.*` | `--check` |
 
 `scripts/check_distribution.py` runs every `--check` above. CI runs `check_distribution.py`. Each generated Python file starts with a `GENERATED` header that names its source. Edit the source, then run its generator.
 

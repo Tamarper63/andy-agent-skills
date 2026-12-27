@@ -39,7 +39,7 @@ A template does not load rules or skills. Install those separately if the reques
 
 ## Profiles
 
-A profile names rules that only produce the intended behavior together. To apply one, install each rule it lists, in the stated order and to the same destination, or paste the rule texts in that order into a chat assistant. Each profile page gives the steps under **Apply by hand** ([Profiles](../profiles/README.md#apply-a-profile)).
+A profile names rules that only produce the intended behavior together. One command installs all of them, from the profile's one file in the release, or you paste that file's text into a chat assistant. Each profile page gives the commands under **Install** ([Profiles](../profiles/README.md#install-a-profile)).
 
 Example: [Evidence-Gated Academic Mode](../profiles/evidence-gated-academic-mode.md) combines two rules for answers with authoritative citations and fixed VERIFIED / NOT VERIFIED / CONFIDENCE / NEXT STEPS sections.
 

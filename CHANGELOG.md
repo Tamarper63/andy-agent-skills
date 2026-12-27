@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Profiles install as one unit. Each release has every profile that can be applied alone as one file, `<id>.profile.md`, with its rules in load order, each between its own rule markers, built from `rules/` by `scripts/package_skills.py`. One install command per host and destination installs it: `.claude/rules/<id>.profile.md`, or a block between `<!-- BEGIN library profile: <id> -->` and `<!-- END library profile: <id> -->` in `CLAUDE.md` or `AGENTS.md`, with the same guarantees for existing files as the rule commands. `docs/rule-install-commands.md` lists the commands under **Profiles**, and `docs/rule-install-commands.json` under the new `profiles` key; `rules` is unchanged and `format_version` stays 1. Each profile page has **Install** in place of **Apply by hand**. Nothing tracks installed profiles or resolves conflicts between them: install one profile per destination.
+- `scripts/check_distribution.py` fails when a profile that can be applied alone has no release file or no install commands.
+
+### Changed
+
+- The `CLAUDE.md` and `AGENTS.md` install commands of rules and profiles compare an installed block with the release when they are run again. They printed `Already installed` whenever the block's markers were there, also for a block from an older release; now a block whose text differs, line endings aside, is reported as `Kept your version`, as the rule-file commands report a different file, and is still left unchanged. Running a command again checks for updates.
+
 ### Fixed
 
 - Installation guide: `gh skill install <skill>@<tag>` installs that tag without pinning it in GitHub CLI 2.101.0, so pinned installs use `--pin`; the plugin inventory check in the maintainer checklist reads only the `Skills (N)` line; Codex plugin cache under `CODEX_HOME` and a repeated `codex plugin add` are recorded as observed behavior.

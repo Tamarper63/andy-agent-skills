@@ -592,6 +592,81 @@ class DocumentTest(PackagingTestCase):
             self.assert_fails(self.build(output=self.tmp / folder / "dist"), f"must be outside the {folder} directory")
 
 
+def profile_json(pid: str, components: list[str], installable: bool = True, extends: str | None = None,
+                 policy: str | None = "base-item") -> str:
+    return json.dumps({"format": "andy-agent-skills/profile", "format_version": 1, "id": pid, "title": pid.title(),
+                       "installable": installable, "extends": extends, "components": components,
+                       "evidence_policy": policy if installable else None, "compatible_skills": [],
+                       "known_issues": []})
+
+
+def component(cid: str, kind: str) -> dict:
+    return {"id": cid, "rule_file": f"rules/{cid}.md", "kind": kind, "evidence_boundary": None,
+            "requires": [], "requires_one_of": [], "conflicts_with": []}
+
+
+class ProfileTest(PackagingTestCase):
+    """Profiles as release files: their rules, in load order, each between its own markers."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.add_skill("base-item")
+        write(self.tmp / "rules" / "second-rule.md", "Second.\n")
+        write(self.tmp / "rules" / "README.md", "# Rules\n\n### [Base Item](base-item.md)\n\n### [Second Rule](second-rule.md)\n")
+        write(self.tmp / "policies" / "evidence-policies.json", json.dumps({
+            "format": "andy-agent-skills/evidence-policies", "format_version": 1, "evidence_boundaries": {},
+            "components": [component("base-item", "evidence-policy"), component("second-rule", "layer")]}))
+        # The profile has the id of a rule, and extends a base that cannot be applied alone.
+        write(self.tmp / "profiles" / "shared-base.json", profile_json("shared-base", ["base-item"], installable=False))
+        write(self.tmp / "profiles" / "base-item.json", profile_json("base-item", ["second-rule"], extends="shared-base"))
+        write(self.tmp / "profiles" / "README.md", "# Profiles\n")
+
+    def expected(self) -> bytes:
+        return (b"<!-- BEGIN library instruction: base-item -->\n" + RULE.encode() + b"\n"   # final newline added
+                b"<!-- END library instruction: base-item -->\n\n"
+                b"<!-- BEGIN library instruction: second-rule -->\nSecond.\n<!-- END library instruction: second-rule -->\n")
+
+    def test_profile_file_holds_its_rules_in_load_order(self) -> None:
+        self.assert_ok(self.build())
+        self.assertEqual((self.output / "base-item.profile.md").read_bytes(), self.expected())
+        self.assertEqual((self.output / "base-item.md").read_bytes(), RULE.encode())
+        self.assertFalse((self.output / "shared-base.profile.md").exists())
+
+    def test_invalid_profile_fails_the_build(self) -> None:
+        write(self.tmp / "profiles" / "base-item.json", profile_json("base-item", ["unknown-rule"], extends="shared-base"))
+        self.assert_fails(self.build(), "profiles: ")
+        self.assertFalse(self.output.exists())
+
+    def test_verify_compares_the_profile_with_its_rules(self) -> None:
+        self.assert_ok(self.build())
+        write(self.tmp / "rules" / "second-rule.md", "Changed.\n")
+        self.assert_fails(self.run_script("verify", "--output", str(self.output)),
+                          "base-item.profile.md: differs from the rules of profiles/base-item.json",
+                          "second-rule.md: differs from rules/second-rule.md")
+
+    def test_expected_files_need_every_installable_profile(self) -> None:
+        self.assert_ok(self.build())
+        listing = self.tmp / "listed"
+        listed = ["skills/base-item/SKILL.md", "rules/base-item.md", "rules/second-rule.md", "rules/README.md", "prompt-templates/base-item.md",
+                  "profiles/shared-base.json", "profiles/README.md"]
+        listing.write_bytes("\0".join(listed).encode())
+        self.assert_fails(self.run_script("verify", "--output", str(self.output), "--expected-files", str(listing)),
+                          f"profiles/base-item: not listed in {listing}")
+        listing.write_bytes("\0".join(listed + ["profiles/base-item.json"]).encode())
+        self.assert_ok(self.run_script("verify", "--output", str(self.output), "--expected-files", str(listing)))
+
+    def test_a_listed_installable_profile_without_a_file_fails(self) -> None:
+        self.assert_ok(self.build())
+        write(self.tmp / "profiles" / "extra.json", profile_json("extra", ["second-rule"], extends="shared-base"))
+        listing = self.tmp / "listed"
+        listing.write_bytes("\0".join(["skills/base-item/SKILL.md", "rules/base-item.md", "rules/second-rule.md",
+                                       "prompt-templates/base-item.md",
+                                       "profiles/shared-base.json", "profiles/base-item.json",
+                                       "profiles/extra.json"]).encode())
+        result = self.run_script("verify", "--output", str(self.output), "--expected-files", str(listing))
+        self.assert_fails(result, "extra.profile.md: missing release file")
+
+
 class RepositoryItemsTest(unittest.TestCase):
     """Builds the release files of this repository and checks each against its source."""
 
@@ -625,8 +700,29 @@ class RepositoryItemsTest(unittest.TestCase):
             self.assertTrue(block or path.name == "README.md", path.name)
             expected[f"{path.stem}.prompt.md"] = block and block.group(2)
         del expected["README.md"], expected["README.prompt.md"]
-        files = {p.name: p.read_bytes() for p in self.output.iterdir() if p.suffix != ".zip" and p.name != MANIFEST}
+        files = {p.name: p.read_bytes() for p in self.output.iterdir()
+                 if p.suffix != ".zip" and p.name != MANIFEST and not p.name.endswith(".profile.md")}
         self.assertEqual(files, expected)
+
+    def test_one_file_per_installable_profile(self) -> None:
+        # Independent of the scripts: load order from the JSON files, markers spelled out here.
+        def rules(pid: str) -> list[str]:
+            data = json.loads((ROOT / "profiles" / f"{pid}.json").read_text(encoding="utf-8"))
+            return (rules(data["extends"]) if data["extends"] else []) + data["components"]
+
+        expected = {}
+        for path in sorted((ROOT / "profiles").glob("*.json")):
+            if not json.loads(path.read_text(encoding="utf-8"))["installable"]:
+                continue
+            blocks = []
+            for rule_id in rules(path.stem):
+                text = (ROOT / "rules" / f"{rule_id}.md").read_bytes()
+                blocks.append(f"<!-- BEGIN library instruction: {rule_id} -->\n".encode() + text
+                              + (b"" if text.endswith(b"\n") else b"\n")
+                              + f"<!-- END library instruction: {rule_id} -->\n".encode())
+            expected[f"{path.stem}.profile.md"] = b"\n".join(blocks)
+        self.assertTrue(expected)
+        self.assertEqual({p.name: p.read_bytes() for p in self.output.glob("*.profile.md")}, expected)
 
     def test_every_archive_matches_its_skill_folder(self) -> None:
         for skill_dir in self.skill_dirs:
@@ -666,6 +762,24 @@ class RepositoryItemsTest(unittest.TestCase):
                         else:
                             self.assertTrue(stat.S_ISREG(mode))
                             self.assertIn(mode & 0o777, (0o644, 0o755))
+
+
+
+class SourceFileListTest(unittest.TestCase):
+    """Every `git ls-files` list given to `verify --expected-files` names exactly the packager's source folders."""
+
+    LIST = re.compile(r"git ls-files -z -- ([a-z][a-z -]*?)\s*(?:>|`|\"|$)", re.M)
+
+    def test_every_listing_names_every_source_folder(self) -> None:
+        folders = list(load_packager().SOURCE_FOLDERS)
+        files = [*sorted((ROOT / ".github" / "workflows").glob("*.yml")), ROOT / "docs" / "installation.md", SCRIPT]
+        found = 0
+        for path in files:
+            for match in self.LIST.finditer(path.read_text(encoding="utf-8")):
+                found += 1
+                with self.subTest(file=path.relative_to(ROOT).as_posix(), listing=match.group(0)):
+                    self.assertEqual(match.group(1).split(), folders)
+        self.assertGreaterEqual(found, 4, "the listings in the workflows, the guide and the packager were not found")
 
 
 if __name__ == "__main__":

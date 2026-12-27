@@ -92,6 +92,41 @@ def load_checker():
     return module
 
 
+class ProfileDistributionTest(unittest.TestCase):
+    """Every profile that can be applied alone has a release file and install commands; needs no Git."""
+
+    KEYS = {("claude-code", "project", "rule-file"), ("claude-code", "user", "rule-file"),
+            ("claude-code", "project", "claude-md"), ("claude-code", "user", "claude-md"),
+            ("codex", "project", "agents-md"), ("codex", "user", "agents-md")}
+
+    def setUp(self) -> None:
+        self.checker = load_checker()
+
+    def test_current_repository_passes(self) -> None:
+        errors: list[str] = []
+        self.checker.check_profiles(errors)
+        self.assertEqual(errors, [])
+
+    def test_profile_without_release_file_or_commands_fails(self) -> None:
+        errors = self.checker.profile_errors({"a": True}, set(), {})
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("no release file a.profile.md", errors[0])
+        self.assertIn("needs one install command for each of 6 destinations", errors[1])
+
+    def test_missing_destination_fails(self) -> None:
+        errors = self.checker.profile_errors({"a": True}, {"a.profile.md"}, {"a": self.KEYS - {("codex", "user", "agents-md")}})
+        self.assertEqual(len(errors), 1, errors)
+
+    def test_base_profile_must_not_be_released(self) -> None:
+        self.assertEqual(self.checker.profile_errors({"base": False}, set(), {}), [])
+        errors = self.checker.profile_errors({"base": False}, {"base.profile.md"}, {})
+        self.assertIn("cannot be applied alone", errors[0])
+
+    def test_commands_for_an_unknown_profile_fail(self) -> None:
+        errors = self.checker.profile_errors({}, set(), {"ghost": self.KEYS})
+        self.assertIn("unknown profile ghost", errors[0])
+
+
 class ManifestFilesTest(unittest.TestCase):
     """Checks the manifest and marketplace rules on copies of those files only; needs no Git."""
 

@@ -6,6 +6,9 @@
 - The commands keep their safeguards. Each command is run with `sh` in a temporary project and home
   folder, downloading the rule with curl from a local file:// URL instead of GitHub, so no network
   access is needed.
+- Every profile that can be applied alone has the same six commands, which install the profile's one
+  release file under its own name and markers. That file is built here with scripts/package_skills.py
+  and compared with the rules installed one by one.
 
 Needs a POSIX shell and curl. Uses no Git. Run: python -m unittest discover -s tests
 """
@@ -35,6 +38,24 @@ KEYS = {
 
 def load_json() -> dict:
     return json.loads(JSON_FILE.read_text(encoding="utf-8"))
+
+
+def profile_rules(pid: str) -> list[str]:
+    """A profile's rules in load order, read from profiles/*.json here, independently of the scripts."""
+    data = json.loads((ROOT / "profiles" / f"{pid}.json").read_text(encoding="utf-8"))
+    return (profile_rules(data["extends"]) if data["extends"] else []) + data["components"]
+
+
+def installable_profiles() -> list[str]:
+    return sorted(p.stem for p in (ROOT / "profiles").glob("*.json")
+                  if json.loads(p.read_text(encoding="utf-8"))["installable"])
+
+
+def build_release(target: Path) -> Path:
+    built = target / "release"
+    subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "package_skills.py"), "build", "--output", str(built)],
+                   check=True, capture_output=True)
+    return built
 
 
 class OutputsTest(unittest.TestCase):
@@ -70,13 +91,42 @@ class OutputsTest(unittest.TestCase):
 
     def test_every_download_is_a_file_the_release_has(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            built = Path(tmp) / "release"
-            subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "package_skills.py"), "build", "--output",
-                            str(built)], check=True, capture_output=True)
+            built = build_release(Path(tmp))
             for rule in load_json()["rules"]:
                 with self.subTest(rule=rule["id"]):
                     self.assertEqual((built / rule["url"].rsplit("/", 1)[1]).read_bytes(),
                                      (ROOT / rule["source"]).read_bytes())
+            for profile in load_json()["profiles"]:
+                with self.subTest(profile=profile["id"]):
+                    self.assertTrue((built / profile["url"].rsplit("/", 1)[1]).is_file())
+
+    def test_every_installable_profile_has_one_command_per_destination(self) -> None:
+        data = load_json()
+        self.assertEqual([p["id"] for p in data["profiles"]], installable_profiles())
+        for profile in data["profiles"]:
+            pid = profile["id"]
+            with self.subTest(profile=pid):
+                self.assertEqual(profile["source"], f"profiles/{pid}.json")
+                self.assertEqual(profile["rules"], profile_rules(pid))
+                self.assertEqual(profile["url"],
+                                 f"https://github.com/{data['repository']}/releases/latest/download/{pid}.profile.md")
+                self.assertEqual({(i["host"], i["scope"], i["target"]) for i in profile["installs"]}, KEYS)
+                self.assertEqual(len(profile["installs"]), len(KEYS))
+                for install in profile["installs"]:
+                    command = install["command"]
+                    self.assertIn(f"url='{profile['url']}'", command)
+                    self.assertNotIn("library instruction", command)
+                    if install["target"] == "rule-file":
+                        self.assertTrue(install["destination"].endswith(f"/rules/{pid}.profile.md"))
+                        self.assertIn(f"/rules/{pid}.profile.md", command)
+                    else:
+                        self.assertIn(f"begin='<!-- BEGIN library profile: {pid} -->'", command)
+                        self.assertIn(f"end='<!-- END library profile: {pid} -->'", command)
+
+    def test_rule_part_of_the_json_has_no_profile_fields(self) -> None:
+        self.assertEqual(set(load_json()), {"format", "format_version", "generated_by", "repository", "rules", "profiles"})
+        for rule in load_json()["rules"]:
+            self.assertEqual(set(rule), {"id", "source", "url", "installs"})
 
     def test_nothing_is_downloaded_from_a_branch(self) -> None:
         for path in (PAGE, JSON_FILE):
@@ -87,10 +137,12 @@ class OutputsTest(unittest.TestCase):
     def test_page_and_json_list_the_same_commands(self) -> None:
         page = PAGE.read_text(encoding="utf-8")
         sections = dict(re.findall(r'<a id="([a-z0-9-]+)"></a>\n(.*?)(?=<a id="|\Z)', page, re.S))
-        for rule in load_json()["rules"]:
-            with self.subTest(rule=rule["id"]):
-                blocks = re.findall(r"^```sh\n(.*?)\n```$", sections[rule["id"]], re.S | re.M)
-                self.assertEqual(blocks, [i["command"] for i in rule["installs"]])
+        data = load_json()
+        items = [(r["id"], r) for r in data["rules"]] + [(f"profile-{p['id']}", p) for p in data["profiles"]]
+        for anchor, item in items:
+            with self.subTest(item=anchor):
+                blocks = re.findall(r"^```sh\n(.*?)\n```$", sections[anchor], re.S | re.M)
+                self.assertEqual(blocks, [i["command"] for i in item["installs"]])
 
 
 @unittest.skipUnless(shutil.which("sh") and shutil.which("curl"), "needs sh and curl")
@@ -213,12 +265,13 @@ class CommandBehaviorTest(unittest.TestCase):
                     self.assertNotIn("Already installed", result.stdout)
                     self.assertIn("Incomplete install", result.stderr)
                     self.assertEqual(dest.read_bytes(), partial)
-                # A complete block, as installed earlier, is recognized and left alone; nothing is added twice.
+                # A complete block with other text, edited or from an older release, is reported and left alone.
                 complete = b"mine\n" + begin + b"older text\n" + end
                 dest.write_bytes(complete)
                 result = self.run_command(key)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("Already installed", result.stdout)
+                self.assertIn("Kept your version", result.stdout)
+                self.assertNotIn("Already installed", result.stdout)
                 self.assertEqual(dest.read_bytes(), complete)
                 dest.unlink()
                 self.assertEqual(self.run_command(key).returncode, 0)
@@ -229,12 +282,43 @@ class CommandBehaviorTest(unittest.TestCase):
 
     def test_block_installed_by_the_website_is_recognized(self) -> None:
         dest = self.project / "AGENTS.md"
-        earlier = b"<!-- BEGIN library instruction: " + self.SLUG.encode() + b" -->\nolder text\n" \
-                  b"<!-- END library instruction: " + self.SLUG.encode() + b" -->\n"
-        dest.write_bytes(earlier)
-        result = self.run_command(("codex", "project", "agents-md"))
-        self.assertIn("Already installed: AGENTS.md", result.stdout)
-        self.assertEqual(dest.read_bytes(), earlier)
+        for text, message in ((self.rule, "Already installed: AGENTS.md"),
+                              (b"older text\n", "Kept your version: AGENTS.md has this rule with different text")):
+            with self.subTest(message=message):
+                earlier = b"<!-- BEGIN library instruction: " + self.SLUG.encode() + b" -->\n" + text + \
+                          b"<!-- END library instruction: " + self.SLUG.encode() + b" -->\n"
+                dest.write_bytes(earlier)
+                result = self.run_command(("codex", "project", "agents-md"))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(message, result.stdout)
+                self.assertEqual(dest.read_bytes(), earlier)
+
+    def test_rerun_compares_the_block_with_the_release(self) -> None:
+        """The text between the markers decides: equal, line endings aside, is installed; else it is kept."""
+        begin = f"<!-- BEGIN library instruction: {self.SLUG} -->\n".encode()
+        end = f"<!-- END library instruction: {self.SLUG} -->\n".encode()
+        lines = self.rule.splitlines(keepends=True)
+        cases = {
+            "the release text": (b"notes\n\n" + self.block() + b"more notes\n", "Already installed"),
+            "CRLF line endings": ((b"notes\n\n" + self.block()).replace(b"\n", b"\r\n"), "Already installed"),
+            "no newline after the END marker": (self.block().rstrip(b"\n"), "Already installed"),
+            "other bytes than UTF-8 around it": (b"caf\xe9\n" + self.block() + b"\xff\n", "Already installed"),
+            "an earlier BEGIN line without END": (begin + b"partial\n" + self.block(), "Already installed"),
+            "one line changed": (begin + b"".join(lines[:-1]) + b"my line\n" + end, "Kept your version"),
+            "one line removed": (begin + b"".join(lines[1:]) + end, "Kept your version"),
+            "an empty line added": (begin + self.rule + b"\n" + end, "Kept your version"),
+            "an empty block": (begin + end, "Kept your version"),
+        }
+        for key in (("claude-code", "project", "claude-md"), ("codex", "project", "agents-md")):
+            dest = self.project / ("CLAUDE.md" if key[0] == "claude-code" else "AGENTS.md")
+            for name, (content, message) in cases.items():
+                with self.subTest(destination=key, case=name):
+                    dest.write_bytes(content)
+                    result = self.run_command(key)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(message, result.stdout)
+                    self.assertEqual(result.stdout.count("\n"), 1, result.stdout)
+                    self.assertEqual(dest.read_bytes(), content)
 
     def test_codex_project_uses_a_non_empty_override(self) -> None:
         (self.project / "AGENTS.override.md").write_text("override\n", encoding="utf-8")
@@ -302,6 +386,108 @@ class CommandBehaviorTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Download failed: nothing was changed.", result.stderr)
         self.assertEqual(list(self.home.iterdir()), [])
+
+
+@unittest.skipUnless(shutil.which("sh") and shutil.which("curl"), "needs sh and curl")
+class ProfileCommandBehaviorTest(unittest.TestCase):
+    """Runs the profile commands against the profile's release file, built locally."""
+
+    PROFILE = "evidence-gated-academic-mode"   # also a rule id: the two must not meet
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._release = tempfile.TemporaryDirectory()
+        cls.built = build_release(Path(cls._release.name))
+        data = load_json()
+        cls.profile = next(p for p in data["profiles"] if p["id"] == cls.PROFILE)
+        cls.rules = {r["id"]: r for r in data["rules"]}
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._release.cleanup()
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        base = Path(self._tmp.name)
+        self.project, self.home = base / "project", base / "home"
+        self.project.mkdir()
+        self.home.mkdir()
+        self.file = (self.built / f"{self.PROFILE}.profile.md").read_bytes()
+
+    def run_install(self, item: dict, key: tuple[str, str, str], project: Path | None = None) -> subprocess.CompletedProcess[str]:
+        command = next(i["command"] for i in item["installs"] if (i["host"], i["scope"], i["target"]) == key)
+        local = (self.built / item["url"].rsplit("/", 1)[1]).as_uri()
+        command = command.replace(f"url='{item['url']}'", f"url='{local}'", 1)
+        self.assertNotIn(item["url"], command)
+        return subprocess.run(["sh", "-c", command], cwd=project or self.project,
+                              env={"PATH": os.environ["PATH"], "HOME": str(self.home)}, capture_output=True, text=True)
+
+    def block(self) -> bytes:
+        return (f"<!-- BEGIN library profile: {self.PROFILE} -->\n".encode() + self.file
+                + f"<!-- END library profile: {self.PROFILE} -->\n".encode())
+
+    def test_profile_file_holds_its_rules_as_installed_one_by_one(self) -> None:
+        key = ("codex", "project", "agents-md")
+        for rule_id in self.profile["rules"]:
+            self.assertEqual(self.run_install(self.rules[rule_id], key).returncode, 0)
+        self.assertEqual((self.project / "AGENTS.md").read_bytes(), self.file)
+
+    def test_rule_file_sits_beside_the_rule_with_the_same_id(self) -> None:
+        key = ("claude-code", "project", "rule-file")
+        rules = self.project / ".claude" / "rules"
+        self.assertEqual(self.run_install(self.rules[self.PROFILE], key).returncode, 0)
+        first = self.run_install(self.profile, key)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertIn(f"Installed: .claude/rules/{self.PROFILE}.profile.md", first.stdout)
+        self.assertEqual((rules / f"{self.PROFILE}.profile.md").read_bytes(), self.file)
+        self.assertEqual((rules / f"{self.PROFILE}.md").read_bytes(), (ROOT / "rules" / f"{self.PROFILE}.md").read_bytes())
+        self.assertIn("Already installed", self.run_install(self.profile, key).stdout)
+
+    def test_claude_md_keeps_existing_text_and_adds_the_profile_once(self) -> None:
+        key = ("claude-code", "project", "claude-md")
+        claude_md = self.project / "CLAUDE.md"
+        claude_md.write_bytes(b"# My notes\nno final newline")
+        result = self.run_install(self.profile, key)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(claude_md.read_bytes(), b"# My notes\nno final newline\n\n" + self.block())
+        again = self.run_install(self.profile, key)
+        self.assertIn("Already installed", again.stdout)
+        self.assertEqual(claude_md.read_bytes(), b"# My notes\nno final newline\n\n" + self.block())
+
+    def test_a_rule_of_the_profile_installed_afterwards_is_recognized(self) -> None:
+        key = ("codex", "project", "agents-md")
+        self.assertEqual(self.run_install(self.profile, key).returncode, 0)
+        before = (self.project / "AGENTS.md").read_bytes()
+        result = self.run_install(self.rules[self.profile["rules"][0]], key)
+        self.assertIn("Already installed", result.stdout)
+        self.assertEqual((self.project / "AGENTS.md").read_bytes(), before)
+
+    def test_rerun_reports_a_profile_or_rule_that_differs_from_the_release(self) -> None:
+        key = ("codex", "project", "agents-md")
+        agents = self.project / "AGENTS.md"
+        self.assertEqual(self.run_install(self.profile, key).returncode, 0)
+        first_rule = self.profile["rules"][0]
+        rule_text = (ROOT / "rules" / f"{first_rule}.md").read_bytes()
+        older = agents.read_bytes().replace(rule_text, rule_text + b"A line of an older release.\n", 1)
+        self.assertNotEqual(older, agents.read_bytes())
+        agents.write_bytes(older)
+        for item, noun in ((self.profile, "profile"), (self.rules[first_rule], "rule")):
+            with self.subTest(item=item["id"], noun=noun):
+                result = self.run_install(item, key)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Kept your version: AGENTS.md has this {noun} with different text", result.stdout)
+                self.assertEqual(agents.read_bytes(), older)
+        other_rule = self.rules[self.profile["rules"][1]]
+        self.assertIn("Already installed", self.run_install(other_rule, key).stdout)
+
+    def test_begin_marker_of_the_profile_without_its_end_changes_nothing(self) -> None:
+        agents = self.project / "AGENTS.md"
+        agents.write_bytes(f"<!-- BEGIN library profile: {self.PROFILE} -->\npartial\n".encode())
+        result = self.run_install(self.profile, ("codex", "project", "agents-md"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Incomplete install: AGENTS.md has the BEGIN marker of this profile", result.stderr)
+        self.assertEqual(agents.read_bytes(), f"<!-- BEGIN library profile: {self.PROFILE} -->\npartial\n".encode())
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the files of a release - every skill, rule and prompt template - and verify them.
+"""Build the files of a release - every skill, rule, prompt template and profile - and verify them.
 
 Usage:
     python scripts/package_skills.py build  --output DIR [--root DIR]
@@ -9,7 +9,10 @@ Release files, one per item of the repository at --root (default: this repositor
     <id>.zip        skills/<id>/: the complete skill folder
     <id>.md         rules/<id>.md: the rule, byte for byte
     <id>.prompt.md  prompt-templates/<id>.md: its prompt, the `text` code block under "## Prompt"
-An id has only a-z, 0-9 and single hyphens, so two items never get the same file name.
+    <id>.profile.md profiles/<id>.json, for a profile that can be installed alone (`installable`): its
+                    rules in load order, each between its own markers, separated by one blank line
+An id has only a-z, 0-9 and single hyphens, so two items never get the same file name, also when a
+profile and a rule share an id.
 
 build
     Every directory skills/<name>/ is a skill and must contain SKILL.md whose frontmatter `name` is
@@ -17,6 +20,12 @@ build
     files at their original relative paths and with their original bytes. Single-file and multi-file
     skills are packaged the same way. Every other file of rules/ and prompt-templates/ than README.md
     must be an item, <id>.md.
+
+    A profile's file holds the bytes that installing its rules one by one, in its load order, into an empty
+    CLAUDE.md or AGENTS.md writes: for each rule, its BEGIN marker line, the rule (a final newline added if
+    it has none) and its END marker line, with one empty line between rules. The profiles are read and
+    checked by scripts/build_profile_assets.py, which owns their format; a profile it reports as invalid
+    fails the build. A repository without a profiles/ directory releases no profiles.
 
     Operating-system metadata, caches, editor backups and VCS folders are left out and, in a skill,
     listed in the output. Any other hidden file, a symbolic link, a special file, an unsafe file name, or two names
@@ -38,15 +47,17 @@ build
 verify
     Checks that DIR holds exactly one file per item and nothing else; that each archive passes
     its CRC checks, has the expected layout, and matches the skill's files byte for byte, including the
-    execute bit; and that each rule and prompt equals its source. A .package-skills.json in DIR, if
-    present, must record exactly these files.
+    execute bit; and that each rule, prompt and profile equals what its source gives. A .package-skills.json
+    in DIR, if present, must record exactly these files.
     With --expected-files, the items, and the file set of each archive, must also equal the list in FILE:
     NUL-separated paths relative to --root, as printed by
-    `git ls-files -z -- skills rules prompt-templates` at the repository root. This compares the release files with an
-    inventory produced independently of this script's own file selection.
+    `git ls-files -z -- skills rules prompt-templates profiles` at the repository root, and every listed
+    profiles/<id>.json whose `installable` is true must have a release file. This compares the release files
+    with an inventory produced independently of this script's own file selection.
 
 Exit status: 0 on success, 1 when packaging or verification fails, 2 for invalid arguments.
-This script uses only the Python standard library and does not call Git or any network service.
+This script uses only the Python standard library and this folder's scripts, and does not call Git or any
+network service.
 """
 
 from __future__ import annotations
@@ -65,15 +76,23 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_profile_assets import Catalog  # noqa: E402  (same folder; not a package)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SKILLS, RULES, PROMPTS = "skills", "rules", "prompt-templates"
-SOURCE_FOLDERS = (SKILLS, RULES, PROMPTS)
+SKILLS, RULES, PROMPTS, PROFILES = "skills", "rules", "prompt-templates", "profiles"
+SOURCE_FOLDERS = (SKILLS, RULES, PROMPTS, PROFILES)
 
 # Agent Skills specification: 1-64 characters, lowercase letters, digits and single hyphens, and the
-# name must match the parent directory. Rules and prompt templates use the same form. The names of the
+# name must match the parent directory. Rules, prompt templates and profiles use the same form. The names of the
 # release files and their download URLs are built from it.
 ITEM_ID = re.compile(r"(?=.{1,64}\Z)[a-z0-9]+(?:-[a-z0-9]+)*")
-ASSET_SUFFIXES = {SKILLS: ".zip", RULES: ".md", PROMPTS: ".prompt.md"}
+ASSET_SUFFIXES = {SKILLS: ".zip", RULES: ".md", PROMPTS: ".prompt.md", PROFILES: ".profile.md"}
+
+# The comments that delimit an installed rule or profile in CLAUDE.md or AGENTS.md. A profile's release file
+# holds each of its rules between that rule's markers. scripts/build_rule_install_commands.py writes the same
+# text, so a rule or profile is recognized wherever it was installed from.
+MARKER_KINDS = {RULES: "instruction", PROFILES: "profile"}
 
 # Content that is never part of a skill: left out and reported.
 EXCLUDED_NAMES = frozenset({
@@ -103,6 +122,12 @@ def asset_name(folder: str, item_id: str) -> str:
     return f"{item_id}{ASSET_SUFFIXES[folder]}"
 
 
+def markers(folder: str, item_id: str) -> tuple[str, str]:
+    """The BEGIN and END marker lines of a rule or profile, without line ends."""
+    kind = MARKER_KINDS[folder]
+    return f"<!-- BEGIN library {kind}: {item_id} -->", f"<!-- END library {kind}: {item_id} -->"
+
+
 def is_asset_name(name: str) -> bool:
     item_id, dot, suffix = name.partition(".")
     return bool(ITEM_ID.fullmatch(item_id)) and dot + suffix in ASSET_SUFFIXES.values()
@@ -130,7 +155,7 @@ class Skill:
 
 @dataclass(frozen=True)
 class Document:
-    """A rule or a prompt template, released as one text file."""
+    """A rule, a prompt template or a profile, released as one text file."""
     folder: str
     name: str
     content: bytes                                                  # of the release file
@@ -138,6 +163,12 @@ class Document:
     @property
     def asset(self) -> str:
         return asset_name(self.folder, self.name)
+
+    @property
+    def source(self) -> str:
+        if self.folder == PROFILES:
+            return f"the rules of {PROFILES}/{self.name}.json"
+        return f"{self.folder}/{self.name}.md"
 
 
 @dataclass(frozen=True)
@@ -348,6 +379,48 @@ def discover_documents(directory: Path, content: Callable[[str], str]) -> tuple[
     return documents, errors
 
 
+def profile_block(rule_id: str, text: str) -> str:
+    """A rule as installed into CLAUDE.md or AGENTS.md: between its markers, ending with a newline."""
+    begin, end = markers(RULES, rule_id)
+    if not text.endswith("\n"):
+        text += "\n"
+    return f"{begin}\n{text}{end}\n"
+
+
+def discover_profiles(root: Path) -> tuple[list[Document], list[str]]:
+    """Every profile that can be installed alone, and the errors that prevent releasing them."""
+    directory = root / PROFILES
+    if not directory.exists() and not directory.is_symlink():
+        return [], []
+    errors = source_folder_errors(directory)
+    if errors:
+        return [], errors
+    catalog = Catalog(root)
+    errors = [f"{PROFILES}: {message}" for message in catalog.validate()]
+    if errors:
+        return [], errors
+    documents: list[Document] = []
+    for pid, profile in sorted(catalog.profiles.items()):
+        if not profile["installable"]:
+            continue
+        blocks = []
+        for rule_id in catalog.resolve(pid):
+            path = root / catalog.components[rule_id]["rule_file"]
+            if path.is_symlink() or path.parent != root / RULES:
+                errors.append(f"{PROFILES}/{pid}.json: {rule_id} must be a file in {RULES}/, not a symbolic link")
+                continue
+            try:
+                blocks.append(profile_block(rule_id, rule_text(path.read_bytes().decode("utf-8"))))
+            except UnicodeDecodeError:
+                errors.append(f"{PROFILES}/{pid}.json: {path.relative_to(root).as_posix()} is not valid UTF-8")
+            except ValueError as exc:
+                errors.append(f"{PROFILES}/{pid}.json: {path.relative_to(root).as_posix()} {exc}")
+        documents.append(Document(PROFILES, pid, "\n".join(blocks).encode("utf-8")))
+    if not documents and not errors:
+        errors.append(f"{directory}: no profile can be installed alone")
+    return documents, errors
+
+
 def discover(root: Path) -> Items:
     """Every item the repository at root releases. Raises PackagingError with every problem found."""
     skills, errors = discover_skills(root / SKILLS)
@@ -356,6 +429,9 @@ def discover(root: Path) -> Items:
         found, problems = discover_documents(root / folder, content)
         documents += found
         errors += problems
+    found, problems = discover_profiles(root)
+    documents += found
+    errors += problems
     if errors:
         raise PackagingError(errors)
     return Items(skills, documents)
@@ -447,7 +523,8 @@ def archive_errors(archive_path: Path, skill_name: str, expected: dict[PurePosix
 def read_expected_files(list_path: Path) -> dict[str, dict[str, set[PurePosixPath]]]:
     """Group an independent NUL-separated file list by source folder and item.
 
-    A skill's paths are relative to its folder; a rule or prompt template has the one path <id>.md.
+    A skill's paths are relative to its folder; a rule or prompt template has the one path <id>.md, and a
+    profile the one path <id>.json.
     """
     grouped: dict[str, dict[str, set[PurePosixPath]]] = {folder: {} for folder in SOURCE_FOLDERS}
     for raw in list_path.read_bytes().split(b"\0"):
@@ -458,6 +535,8 @@ def read_expected_files(list_path: Path) -> dict[str, dict[str, set[PurePosixPat
         elif folder in (RULES, PROMPTS) and rest and rest != ["README.md"]:
             relative = PurePosixPath(*rest)
             grouped[folder].setdefault(relative.as_posix().removesuffix(".md"), set()).add(relative)
+        elif folder == PROFILES and len(rest) == 1 and rest[0].endswith(".json"):
+            grouped[PROFILES].setdefault(rest[0].removesuffix(".json"), set()).add(PurePosixPath(rest[0]))
     return grouped
 
 
@@ -492,18 +571,35 @@ def verify(root: Path, output_dir: Path, expected_list: Path | None = None) -> I
             errors += archive_errors(output_dir / skill.asset, skill.name, expected)
     for document in items.documents:
         if document.asset in regular and (output_dir / document.asset).read_bytes() != document.content:
-            errors.append(f"{document.asset}: differs from {document.folder}/{document.name}.md")
+            errors.append(f"{document.asset}: differs from {document.source}")
     if expected_list is not None:
-        errors += independent_errors(items, output_dir, regular, expected_list)
+        errors += independent_errors(root, items, output_dir, regular, expected_list)
     if errors:
         raise PackagingError(errors)
     return items
 
 
-def independent_errors(items: Items, output_dir: Path, regular: set[str], expected_list: Path) -> list[str]:
+def installable_profiles(root: Path, listed: dict[str, set[PurePosixPath]]) -> set[str]:
+    """The listed profiles, except those whose JSON says `installable: false`; read here without
+    build_profile_assets. A file that cannot be read counts as expected, so the comparison reports it."""
+    found = set()
+    for pid in listed:
+        try:
+            data = json.loads((root / PROFILES / f"{pid}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            found.add(pid)   # unreadable: expected as an item, so the comparison reports it
+            continue
+        if not isinstance(data, dict) or data.get("installable") is not False:
+            found.add(pid)
+    return found
+
+
+def independent_errors(root: Path, items: Items, output_dir: Path, regular: set[str],
+                       expected_list: Path) -> list[str]:
     """Compare the items and the contents of the archives with an independent list of source files."""
     listed = read_expected_files(expected_list)
-    found = {folder: {d.name for d in items.documents if d.folder == folder} for folder in (RULES, PROMPTS)}
+    listed[PROFILES] = dict.fromkeys(installable_profiles(root, listed[PROFILES]), set())
+    found = {folder: {d.name for d in items.documents if d.folder == folder} for folder in (RULES, PROMPTS, PROFILES)}
     found[SKILLS] = {skill.name for skill in items.skills}
     errors: list[str] = []
     for folder in SOURCE_FOLDERS:
@@ -619,14 +715,15 @@ def build(root: Path, output_dir: Path) -> Items:
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Build the files of a release from skills/, rules/ and "
-                                                 "prompt-templates/, or verify them.")
+    parser = argparse.ArgumentParser(description="Build the files of a release from skills/, rules/, "
+                                                 "prompt-templates/ and profiles/, or verify them.")
     parser.add_argument("command", choices=("build", "verify"))
     parser.add_argument("--output", required=True, type=Path, help="folder for the release files")
     parser.add_argument("--root", type=Path, default=REPO_ROOT,
-                        help="folder that holds skills/, rules/ and prompt-templates/ (default: this repository)")
+                        help="folder that holds skills/, rules/, prompt-templates/ and profiles/ "
+                             "(default: this repository)")
     parser.add_argument("--expected-files", type=Path, help="verify only: NUL-separated file list, e.g. from "
-                                                            "`git ls-files -z -- skills rules prompt-templates`")
+                                                            "`git ls-files -z -- skills rules prompt-templates profiles`")
     options = parser.parse_args(arguments)
     if options.expected_files and options.command != "verify":
         parser.error("--expected-files is used with verify")
@@ -645,7 +742,7 @@ def main(arguments: list[str]) -> int:
             print(f"ok   {document.asset}")
         counts = [f"{len(items.skills)} skills"]
         counts += [f"{sum(d.folder == folder for d in items.documents)} {label}"
-                   for folder, label in ((RULES, "rules"), (PROMPTS, "prompt templates"))]
+                   for folder, label in ((RULES, "rules"), (PROMPTS, "prompt templates"), (PROFILES, "profiles"))]
         print(f"\n{', '.join(counts)} {'written to' if options.command == 'build' else 'verified in'} {options.output}")
     except PackagingError as exc:
         for message in exc.messages:

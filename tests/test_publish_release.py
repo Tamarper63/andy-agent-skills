@@ -378,11 +378,11 @@ class PublishTest(unittest.TestCase):
         self.assert_refused("no files to publish")
 
     def test_rules_and_prompts_are_published_with_the_skills(self) -> None:
-        documents = {"alpha-skill.md": b"rule", "alpha-skill.prompt.md": b"prompt"}
+        documents = {"alpha-skill.md": b"rule", "alpha-skill.prompt.md": b"prompt", "alpha-skill.profile.md": b"profile"}
         for name, data in documents.items():
             (self.archives / name).write_bytes(data)
         self.contents.update(documents)
-        self.assertEqual(self.publish(), "published v1.2.0 with 4 files")
+        self.assertEqual(self.publish(), "published v1.2.0 with 5 files")
         self.assertEqual({a["name"] for a in self.published()["assets"]}, set(self.contents))
 
     def test_files_that_are_not_release_files_stop_before_any_change(self) -> None:

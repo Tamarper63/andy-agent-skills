@@ -31,6 +31,7 @@ Other ways to install:
 | All skills at once | The [`andy-agent-skills` plugin](docs/installation.md#all-skills-as-a-plugin) for Claude Code or Codex |
 | A skill in Claude.ai, or without GitHub CLI | A [ZIP archive](docs/installation.md#one-skill-as-a-zip-archive) from the latest release |
 | A rule that applies to every session | Its [install command](docs/rule-install-commands.md) |
+| A profile: several rules that work together | Its [install command](docs/rule-install-commands.md#profiles), which installs all its rules from one file |
 | A prompt for a single chat | Copy a [prompt template](prompt-templates/README.md); nothing to install |
 
 Install each skill one way only, so that the agent does not list it twice.
@@ -42,7 +43,7 @@ Install each skill one way only, so that the agent does not list it twice.
 | [Skills](skills/README.md) | Procedures for a kind of task, such as a review or test generation | When you call one, or when the task matches its description |
 | [Rules](rules/README.md) | Standing instructions, such as which evidence counts | In every session, once installed |
 | [Prompt templates](prompt-templates/README.md) | Requests that you fill in with your own material | Once, when you send one |
-| [Profiles](profiles/README.md) | Rules that are meant to be installed together, in a stated order; you install each rule by hand | In every session, once its rules are installed |
+| [Profiles](profiles/README.md) | Rules that are meant to be installed together, in a stated order; one command installs them all, from one file | In every session, once installed |
 | [Checks](docs/enforcement.md) | Scripts that five skills run on their own result, and the plugin's optional completion gate | When one of those skills runs; the gate only when you turn it on |
 | [Playbooks](docs/playbooks/README.md) | Procedures that a person carries out, with the skills and tools for each step | When you follow one |
 

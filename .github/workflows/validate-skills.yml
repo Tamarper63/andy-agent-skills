@@ -48,7 +48,7 @@ jobs:
       - name: Build the release files and compare them with the files Git tracks
         run: |
           python scripts/package_skills.py build --output "$RUNNER_TEMP/release-files"
-          git ls-files -z -- skills rules prompt-templates > "$RUNNER_TEMP/source-files"
+          git ls-files -z -- skills rules prompt-templates profiles > "$RUNNER_TEMP/source-files"
           python scripts/package_skills.py verify --output "$RUNNER_TEMP/release-files" --expected-files "$RUNNER_TEMP/source-files"
 
   runtime-python-3-9:
